@@ -5,712 +5,737 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#F4F9FF">
 <title>FRAGFLOW — Creator Studio</title>
-
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{
---bg:#F4F9FF;
---card:#FFFFFF;
---blue:#2584E8;
---blue2:#62B5FF;
---soft:#EAF4FF;
---ink:#172B45;
---muted:#71849B;
---line:#DFEAF5;
---green:#16A36A;
---shadow:0 8px 30px rgba(37,132,232,.08);
+ --bg:#F4F9FF;--card:#fff;--blue:#2584E8;--blue2:#62B5FF;
+ --soft:#EAF4FF;--text:#172B45;--muted:#71849B;
+ --border:#DFEAF5;--green:#16A36A;--red:#DC5353;
 }
 *{box-sizing:border-box}
-body{
-margin:0;background:var(--bg);color:var(--ink);
-font-family:Arial, sans-serif;
-}
+body{margin:0;background:var(--bg);color:var(--text);
+ font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 button,input,textarea,select{font:inherit}
 button{cursor:pointer}
-.app{display:flex;min-height:100vh}
-.sidebar{
-width:240px;background:white;border-right:1px solid var(--line);
-padding:22px 15px;display:flex;flex-direction:column;
-position:fixed;height:100vh;z-index:5;
-}
-.logo{font-size:25px;font-weight:900;color:var(--blue);padding:8px}
-.logo small{display:block;font-size:10px;color:var(--muted);letter-spacing:3px}
-nav{display:grid;gap:7px;margin-top:30px}
-nav button{
-border:0;background:white;text-align:left;padding:13px;
-border-radius:12px;color:var(--ink);font-weight:700;
-}
-nav button:hover,nav button.active{background:var(--soft);color:var(--blue)}
-.sidebar-bottom{margin-top:auto;padding:16px;background:var(--soft);border-radius:15px}
-.sidebar-bottom button{width:100%}
-main{margin-left:240px;width:calc(100% - 240px);padding:25px}
-.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:23px;gap:10px}
-.search{flex:1;max-width:600px}
-input,textarea,select{
-width:100%;padding:12px;border:1px solid var(--line);
-border-radius:10px;background:white;color:var(--ink);outline:none;
-}
+.hidden{display:none!important}
+#auth{min-height:100vh;display:grid;place-items:center;padding:20px}
+.auth-card{width:100%;max-width:420px;background:white;padding:30px;
+ border:1px solid var(--border);border-radius:24px;box-shadow:0 12px 40px #173e6510}
+.logo{font-size:27px;font-weight:900;letter-spacing:-1px;color:var(--blue)}
+.logo span{color:var(--text)}
+.subtitle{color:var(--muted);font-size:14px;margin:8px 0 24px}
+input,textarea,select{width:100%;padding:13px 14px;border:1px solid var(--border);
+ border-radius:12px;background:white;color:var(--text);outline:none;margin:7px 0}
 input:focus,textarea:focus,select:focus{border-color:var(--blue)}
-.user{font-weight:bold}
-.avatar{display:inline-grid;place-items:center;width:37px;height:37px;border-radius:50%;background:var(--blue);color:white;margin-right:8px}
-.page{display:none}
-.page.active{display:block}
-.hero{
-padding:32px;border-radius:20px;color:white;
-background:linear-gradient(110deg,#1769C1,#62B5FF);
-margin-bottom:20px;position:relative;overflow:hidden;
-}
-.hero:after{content:"✦";position:absolute;right:35px;top:10px;font-size:120px;color:#ffffff30}
-.hero h1{font-size:38px;margin:0 0 8px}
-.hero p{font-size:17px}
-.btn{
-border:0;border-radius:10px;padding:12px 17px;
-background:var(--blue);color:white;font-weight:bold;
-}
-.btn:hover{filter:brightness(.95)}
-.btn-light{background:var(--soft);color:var(--blue)}
-.btn-white{background:white;color:var(--blue)}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:18px}
-.card{
-background:var(--card);padding:18px;border-radius:16px;
-border:1px solid var(--line);box-shadow:var(--shadow);
-margin-bottom:16px;
-}
-.stat strong{display:block;font-size:25px;margin-top:8px}
-.stat span{color:var(--muted);font-size:13px}
-.layout{display:grid;grid-template-columns:1.6fr 1fr;gap:16px}
-.tools{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.tool{
-background:var(--soft);padding:17px;border-radius:13px;
-border:1px solid var(--line);cursor:pointer;
-}
-.tool:hover{border-color:var(--blue)}
-.tool .ico{font-size:25px}
-.tool b{display:block;margin:8px 0}
-.muted{color:var(--muted)}
-h1{font-size:27px}
-h2{font-size:19px}
-.field{margin-bottom:13px}
-.field label{display:block;font-weight:bold;font-size:13px;margin-bottom:6px}
 textarea{min-height:110px;resize:vertical}
-.result{
-background:#F4F9FF;border:1px dashed #A7D0F8;
-padding:16px;border-radius:12px;margin-top:14px;
-white-space:pre-wrap;line-height:1.6;
+.btn{border:0;border-radius:12px;padding:12px 17px;background:var(--blue);
+ color:white;font-weight:700}
+.btn:hover{filter:brightness(.96)}
+.btn.secondary{background:var(--soft);color:var(--blue)}
+.btn.danger{background:#FFF0F0;color:var(--red)}
+.btn.full{width:100%;margin-top:10px}
+.switch{border:0;background:none;color:var(--blue);font-weight:700;padding:12px 0}
+#app{min-height:100vh;display:grid;grid-template-columns:245px 1fr}
+.sidebar{background:white;border-right:1px solid var(--border);padding:22px 15px;
+ display:flex;flex-direction:column;gap:8px}
+.brand{padding:7px 12px 25px;cursor:pointer;user-select:none}
+.brand small{display:block;color:var(--muted);font-size:11px;letter-spacing:2px;margin-top:4px}
+.nav{display:flex;align-items:center;gap:12px;text-align:left;width:100%;
+ border:0;background:transparent;padding:13px 14px;border-radius:12px;
+ color:#526981;font-weight:650}
+.nav.active,.nav:hover{background:var(--soft);color:var(--blue)}
+.nav .ico{width:22px;text-align:center;font-size:18px}
+.side-bottom{margin-top:auto}
+.user-mini{padding:13px;border:1px solid var(--border);border-radius:14px;
+ overflow:hidden;font-size:13px}
+.user-mini small{display:block;color:var(--muted);overflow-wrap:anywhere;margin-top:4px}
+main{min-width:0;padding:30px;max-width:1400px;width:100%;margin:auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:25px}
+h1{font-size:27px;margin:0 0 7px;letter-spacing:-.8px}
+h2{font-size:19px;margin:0 0 15px}
+p{line-height:1.55}
+.muted{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.card{background:white;border:1px solid var(--border);border-radius:18px;padding:20px;
+ min-width:0;box-shadow:0 4px 16px #173e6507}
+.stat{font-size:28px;font-weight:850;color:var(--blue);margin-top:10px}
+.stat-label{color:var(--muted);font-size:13px}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.item{padding:14px 0;border-bottom:1px solid var(--border)}
+.item:last-child{border:0}
+.item strong{display:block;overflow-wrap:anywhere}
+.item p{margin:6px 0;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
+.tag{display:inline-block;background:var(--soft);color:var(--blue);
+ padding:5px 9px;border-radius:30px;font-size:11px;font-weight:750}
+.notice{padding:12px 14px;border-radius:12px;background:var(--soft);
+ color:#326b9f;font-size:13px;margin:12px 0}
+.error{background:#FFF0F0;color:#A83E3E}
+.success{background:#E9F9F1;color:#147A50}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap}
+.cover{background:linear-gradient(135deg,#176BC4,#70C5FF);color:white;
+ min-height:190px;border-radius:18px;display:grid;place-items:center;
+ text-align:center;padding:25px;margin:15px 0;overflow-wrap:anywhere}
+.cover h2{font-size:29px;max-width:100%;margin:0}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
+ background:#172B45;color:white;padding:12px 18px;border-radius:12px;
+ z-index:99;max-width:90%;font-size:13px;box-shadow:0 5px 25px #0002}
+.mobilebar{display:none}
+.admin-title{display:flex;align-items:center;gap:10px}
+@media(max-width:800px){
+ #app{display:block;padding-bottom:72px}
+ .sidebar{display:none}
+ main{padding:20px 15px}
+ .grid3{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .mobilebar{display:flex;position:fixed;z-index:20;bottom:0;left:0;right:0;
+ background:white;border-top:1px solid var(--border);padding:7px 3px;
+ justify-content:space-around}
+ .mobilebar button{border:0;background:none;color:var(--muted);
+ font-size:10px;display:grid;gap:3px;justify-items:center}
+ .mobilebar button.active{color:var(--blue)}
+ .mobilebar b{font-size:19px}
+ .top{align-items:flex-start}
+ h1{font-size:23px}
 }
-.list{display:grid;gap:10px}
-.item{
-display:flex;justify-content:space-between;align-items:center;
-gap:10px;padding:13px;border:1px solid var(--line);
-border-radius:12px;background:white;
-}
-.item small{display:block;color:var(--muted);margin-top:5px}
-.item button{border:0;background:var(--soft);color:var(--blue);padding:9px;border-radius:8px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:13px}
-.template-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.template-preview{
-height:120px;border-radius:12px;display:grid;place-items:center;
-color:white;font-size:22px;font-weight:900;text-align:center;
-padding:10px;background:linear-gradient(135deg,#1769C1,#62B5FF);
-margin-bottom:10px;
-}
-.template:nth-child(2) .template-preview{background:linear-gradient(135deg,#153A66,#35A6D8)}
-.template:nth-child(3) .template-preview{background:linear-gradient(135deg,#56A8E8,#B3DFFF);color:#17436D}
-.plan{background:linear-gradient(135deg,#EAF4FF,#fff);padding:20px;border-radius:16px}
-.price{font-size:30px;font-weight:900;margin:10px 0}
-.progress{height:8px;background:#DCEBFA;border-radius:20px;overflow:hidden;margin:12px 0}
-.progress div{height:100%;background:var(--blue)}
-.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
-.day{padding:10px 6px;background:var(--soft);border-radius:9px;min-height:75px;font-size:12px}
-.day small{display:block;color:var(--muted);margin-top:5px}
-.day em{display:block;font-style:normal;color:var(--blue);margin-top:7px;overflow-wrap:anywhere}
-.notice{padding:13px;background:#FFF8E5;border-radius:10px;color:#80601C;font-size:13px;margin-top:12px}
-.bottomnav{display:none}
-#toast{
-position:fixed;bottom:25px;left:50%;transform:translateX(-50%);
-background:#173B62;color:white;padding:13px 20px;
-border-radius:12px;display:none;z-index:20;
-}
-@media(max-width:950px){
-.stats{grid-template-columns:repeat(2,1fr)}
-.layout{grid-template-columns:1fr}
-}
-@media(max-width:650px){
-.sidebar{display:none}
-main{margin:0;width:100%;padding:14px 12px 85px}
-.hero{padding:23px}
-.hero h1{font-size:30px}
-.stats{gap:8px}
-.card{padding:14px}
-.template-grid{grid-template-columns:1fr 1fr}
-.calendar{grid-template-columns:repeat(2,1fr)}
-.bottomnav{
-display:flex;position:fixed;bottom:0;left:0;right:0;
-background:white;border-top:1px solid var(--line);
-justify-content:space-around;padding:8px 3px;
-padding-bottom:calc(8px + env(safe-area-inset-bottom));
-z-index:10;
-}
-.bottomnav button{
-border:0;background:white;color:var(--muted);
-font-size:10px;display:grid;gap:4px;justify-items:center;
-}
-.bottomnav button.active{color:var(--blue);font-weight:bold}
-.bottomnav span{font-size:19px}
+@media(max-width:470px){
+ .grid,.grid3{grid-template-columns:1fr}
+ .auth-card{padding:23px}
 }
 </style>
 </head>
-
 <body>
-<div class="app">
 
-<aside class="sidebar">
-<div class="logo">FRAGFLOW<small>CREATOR STUDIO</small></div>
+<div id="toast" class="hidden"></div>
 
-<nav id="navigation">
-<button class="active" data-page="home">⌂ Главная</button>
-<button data-page="generator">✦ Генератор контента</button>
-<button data-page="planner">▦ Контент-план</button>
-<button data-page="templates">▧ Конструктор</button>
-<button data-page="analytics">▥ Аналитика</button>
-<button data-page="profile">● Профиль</button>
-<button data-page="settings">⚙ Настройки</button>
-<button data-page="support">☏ Поддержка</button>
-</nav>
-
-<div class="sidebar-bottom">
-<b>♛ FRAGFLOW PRO</b>
-<p class="muted">Больше инструментов для роста.</p>
-<button class="btn" onclick="upgrade()">Тарифы</button>
-</div>
-</aside>
-
-<main>
-
-<div class="topbar">
-<input class="search" id="search" placeholder="Поиск по функциям..." onkeydown="if(event.key==='Enter')searchPage()">
-<div class="user"><span class="avatar">F</span><span id="topName">Creator</span></div>
-</div>
-
-<!-- ГЛАВНАЯ -->
-<section class="page active" id="home">
-
-<div class="hero">
-<h1>FRAGFLOW</h1>
-<p>Твой помощник в создании контента!</p>
-<p>Генерируй идеи · Планируй · Расти</p>
-<button class="btn btn-white" onclick="go('generator')">Начать работу →</button>
-</div>
-
-<div class="stats">
-<div class="card stat">▶<strong id="sViews">0</strong><span>Просмотры</span></div>
-<div class="card stat">♟<strong id="sFollowers">0</strong><span>Подписчики</span></div>
-<div class="card stat">♡<strong id="sLikes">0</strong><span>Лайки</span></div>
-<div class="card stat">▤<strong id="sComments">0</strong><span>Комментарии</span></div>
-</div>
-
-<div class="layout">
-<div>
-<div class="card">
-<h2>⚡ Быстрые инструменты</h2>
-<div class="tools">
-<div class="tool" onclick="go('generator')"><span class="ico">🧠</span><b>Генератор идей</b><small>Идеи и сценарии</small></div>
-<div class="tool" onclick="go('planner')"><span class="ico">🗓️</span><b>Контент-план</b><small>План публикаций</small></div>
-<div class="tool" onclick="go('templates')"><span class="ico">🖼️</span><b>Конструктор</b><small>Оформление</small></div>
-<div class="tool" onclick="go('analytics')"><span class="ico">📈</span><b>Аналитика</b><small>Статистика канала</small></div>
-</div>
-</div>
-<div class="card">
-<h2>🗓️ Твой контент-план</h2>
-<div class="calendar" id="homeCalendar"></div>
-</div>
-</div>
-
-<div>
-<div class="plan">
-<b>♛ ТВОЙ ТАРИФ</b>
-<div class="price">FREE</div>
-<p class="muted">Бесплатный старт</p>
-<div class="progress"><div id="quotaBar" style="width:0%"></div></div>
-<p id="quotaText">Генерации: 0 / 5</p>
-<p>✓ Генератор идей<br>✓ Контент-план<br>✓ Шаблоны</p>
-<button class="btn" onclick="upgrade()">Улучшить до PRO</button>
-</div>
-</div>
-</div>
+<!-- AUTH -->
+<section id="auth">
+ <div class="auth-card">
+  <div class="logo">FRAG<span>FLOW</span></div>
+  <div class="subtitle">Creator Studio — твоя студия контента</div>
+  <div id="authNotice" class="notice hidden"></div>
+  <form id="authForm">
+   <div id="nameField" class="hidden">
+    <label>Имя</label>
+    <input id="displayName" placeholder="Как тебя называть">
+   </div>
+   <label>Email</label>
+   <input id="email" type="email" autocomplete="email" required placeholder="you@example.com">
+   <label>Пароль</label>
+   <input id="password" type="password" autocomplete="current-password" required minlength="6" placeholder="Минимум 6 символов">
+   <button class="btn full" id="authSubmit">Войти</button>
+  </form>
+  <button class="switch" id="authSwitch">Нет аккаунта? Зарегистрироваться</button>
+  <p class="muted" style="font-size:11px">Защищённое подключение Supabase</p>
+ </div>
 </section>
 
-<!-- ГЕНЕРАТОР -->
-<section class="page" id="generator">
-<h1>✦ Генератор контента</h1>
-<p class="muted">Создавай идеи для своих публикаций.</p>
+<!-- APPLICATION -->
+<div id="app" class="hidden">
+ <aside class="sidebar">
+  <div class="brand" id="brand">
+   <div class="logo">FRAG<span>FLOW</span></div>
+   <small>CREATOR STUDIO 2.0</small>
+  </div>
+  <button class="nav active" data-page="home"><span class="ico">⌂</span>Главная</button>
+  <button class="nav" data-page="ideas"><span class="ico">✦</span>Генератор</button>
+  <button class="nav" data-page="planner"><span class="ico">▦</span>Контент-план</button>
+  <button class="nav" data-page="covers"><span class="ico">▧</span>Обложки</button>
+  <button class="nav" data-page="analytics"><span class="ico">▥</span>Аналитика</button>
+  <button class="nav" data-page="profile"><span class="ico">◉</span>Профиль</button>
+  <button class="nav hidden" id="adminNav" data-page="admin"><span class="ico">⌘</span>Администрирование</button>
+  <div class="side-bottom">
+   <div class="user-mini"><b id="sideName">Пользователь</b><small id="sideEmail"></small></div>
+   <button class="nav" id="logout">↪ Выйти</button>
+  </div>
+ </aside>
 
-<div class="card">
-<div class="grid2">
-<div class="field">
-<label>Платформа</label>
-<select id="platform">
-<option>TikTok</option>
-<option>YouTube Shorts</option>
-<option>YouTube</option>
-<option>Instagram Reels</option>
-<option>Telegram</option>
-</select>
-</div>
-<div class="field">
-<label>Ниша</label>
-<select id="niche">
-<option>Игры</option>
-<option>Образование</option>
-<option>Технологии</option>
-<option>Спорт</option>
-<option>Развлечения</option>
-<option>Путешествия</option>
-<option>Бизнес</option>
-<option>Другое</option>
-</select>
-</div>
-</div>
+ <main>
+  <div class="top">
+   <div>
+    <h1 id="pageTitle">Главная</h1>
+    <div class="muted" id="pageSubtitle">Твоя студия создания контента</div>
+   </div>
+   <span class="tag">FRAGFLOW 2.0</span>
+  </div>
+  <div id="page"></div>
+ </main>
 
-<div class="field">
-<label>Тема публикации</label>
-<input id="topic" placeholder="Например: лучшие игровые моменты">
+ <nav class="mobilebar">
+  <button class="active" data-page="home"><b>⌂</b>Главная</button>
+  <button data-page="ideas"><b>✦</b>Идеи</button>
+  <button data-page="planner"><b>▦</b>План</button>
+  <button data-page="covers"><b>▧</b>Обложки</button>
+  <button data-page="profile"><b>◉</b>Профиль</button>
+ </nav>
 </div>
-
-<div class="field">
-<label>Стиль</label>
-<select id="tone">
-<option>Динамичный</option>
-<option>Обучающий</option>
-<option>Юмористический</option>
-<option>Экспертный</option>
-<option>История</option>
-</select>
-</div>
-
-<button class="btn" onclick="generate()">✨ Создать контент</button>
-<div class="result" id="result">Здесь появится результат генерации.</div>
-<br>
-<button class="btn btn-light" onclick="copyResult()">Копировать</button>
-<button class="btn btn-light" onclick="addIdea()">Добавить в план</button>
-
-<div class="notice">
-Сейчас генератор работает на встроенных шаблонах. Для настоящей AI-генерации потребуется подключить AI API через сервер.
-</div>
-</div>
-</section>
-
-<!-- ПЛАН -->
-<section class="page" id="planner">
-<h1>🗓️ Контент-план</h1>
-<div class="card">
-<h2>Новая публикация</h2>
-<div class="field"><label>Название</label><input id="pTitle" placeholder="Название публикации"></div>
-<div class="grid2">
-<div class="field"><label>Дата</label><input type="date" id="pDate"></div>
-<div class="field"><label>Платформа</label>
-<select id="pPlatform"><option>TikTok</option><option>YouTube</option><option>Instagram</option><option>Telegram</option></select></div>
-</div>
-<div class="field"><label>Статус</label>
-<select id="pStatus"><option>Идея</option><option>В работе</option><option>Готово</option><option>Опубликовано</option></select></div>
-<button class="btn" onclick="addPlan()">＋ Добавить</button>
-</div>
-<div class="card">
-<h2>Мои публикации</h2>
-<div class="list" id="planList"></div>
-</div>
-</section>
-
-<!-- КОНСТРУКТОР -->
-<section class="page" id="templates">
-<h1>🖼️ Конструктор оформления</h1>
-<p class="muted">Подготовь заголовок для обложки.</p>
-<div class="template-grid">
-<div class="card template">
-<div class="template-preview">ТОП 5</div>
-<b>Подборка</b>
-<button class="btn btn-light" onclick="useTemplate('ТОП 5 СОВЕТОВ')">Выбрать</button>
-</div>
-<div class="card template">
-<div class="template-preview">NEW VIDEO</div>
-<b>Новое видео</b>
-<button class="btn btn-light" onclick="useTemplate('НОВОЕ ВИДЕО')">Выбрать</button>
-</div>
-<div class="card template">
-<div class="template-preview">WOW!</div>
-<b>Яркий момент</b>
-<button class="btn btn-light" onclick="useTemplate('ЭТО БЫЛО НЕВЕРОЯТНО')">Выбрать</button>
-</div>
-</div>
-<div class="card">
-<h2>Твой заголовок</h2>
-<input id="coverText" placeholder="Введи текст" oninput="previewCover()">
-<div class="template-preview" id="coverPreview">FRAGFLOW</div>
-<button class="btn btn-light" onclick="copyText(document.getElementById('coverText').value)">Копировать</button>
-<p class="muted">Экспорт изображений добавим в следующем обновлении.</p>
-</div>
-</section>
-
-<!-- АНАЛИТИКА -->
-<section class="page" id="analytics">
-<h1>📈 Аналитика</h1>
-<div class="card">
-<h2>Введи показатели своего канала</h2>
-<div class="grid2">
-<div class="field"><label>Просмотры</label><input type="number" id="aViews" min="0"></div>
-<div class="field"><label>Подписчики</label><input type="number" id="aFollowers" min="0"></div>
-<div class="field"><label>Лайки</label><input type="number" id="aLikes" min="0"></div>
-<div class="field"><label>Комментарии</label><input type="number" id="aComments" min="0"></div>
-</div>
-<button class="btn" onclick="saveAnalytics()">Сохранить</button>
-</div>
-<div class="card">
-<h2>Текущие показатели</h2>
-<div class="stats">
-<div class="stat">Просмотры<strong id="vViews">0</strong></div>
-<div class="stat">Подписчики<strong id="vFollowers">0</strong></div>
-<div class="stat">Лайки<strong id="vLikes">0</strong></div>
-<div class="stat">Комментарии<strong id="vComments">0</strong></div>
-</div>
-<p class="muted">Статистика вводится вручную.</p>
-</div>
-</section>
-
-<!-- ПРОФИЛЬ -->
-<section class="page" id="profile">
-<h1>👤 Профиль</h1>
-<div class="card">
-<div class="field"><label>Имя</label><input id="profileName"></div>
-<div class="field"><label>Платформа</label>
-<select id="profilePlatform"><option>TikTok</option><option>YouTube</option><option>Instagram</option><option>Telegram</option></select></div>
-<div class="field"><label>О себе</label><textarea id="profileBio"></textarea></div>
-<button class="btn" onclick="saveProfile()">Сохранить профиль</button>
-</div>
-</section>
-
-<!-- НАСТРОЙКИ -->
-<section class="page" id="settings">
-<h1>⚙ Настройки</h1>
-<div class="card">
-<h2>Управление данными</h2>
-<p class="muted">Данные сохраняются в браузере на этом устройстве.</p>
-<button class="btn" onclick="exportData()">Экспортировать данные</button>
-<button class="btn btn-light" onclick="resetData()">Сбросить данные</button>
-<div class="notice">Не сохраняй здесь пароли или платёжные данные. Для облачной синхронизации понадобится сервер.</div>
-</div>
-</section>
-
-<!-- ПОДДЕРЖКА -->
-<section class="page" id="support">
-<h1>☏ Поддержка</h1>
-<div class="card">
-<div class="field"><label>Тема</label><input id="supportTitle"></div>
-<div class="field"><label>Сообщение</label><textarea id="supportText"></textarea></div>
-<button class="btn" onclick="sendSupport()">Сохранить обращение</button>
-<p class="muted">Пока обращения сохраняются локально и не отправляются команде.</p>
-</div>
-</section>
-
-</main>
-</div>
-
-<nav class="bottomnav">
-<button class="active" data-page="home"><span>⌂</span>Главная</button>
-<button data-page="generator"><span>✦</span>Идеи</button>
-<button data-page="planner"><span>▦</span>План</button>
-<button data-page="templates"><span>▧</span>Дизайн</button>
-<button data-page="profile"><span>●</span>Профиль</button>
-</nav>
-
-<div id="toast"></div>
 
 <script>
-const KEY="FRAGFLOW_V15";
-const initial={
-name:"Creator",
-bio:"",
-profilePlatform:"TikTok",
-plans:[],
-stats:{views:0,followers:0,likes:0,comments:0},
-generations:0,
-generationDate:new Date().toDateString(),
-support:[]
+(() => {
+"use strict";
+
+// FRAGFLOW SUPABASE CONNECTION
+const SUPABASE_URL = "https://gwgyakbygirkopftbgmf.supabase.co";
+const SUPABASE_KEY = "sb_publishable_BIG_4e8N7LBmSDtg6V2k4Q_-PqIQmWp";
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const $ = id => document.getElementById(id);
+const page = $("page");
+let user = null;
+let profile = null;
+let isRegister = false;
+let currentPage = "home";
+let items = [];
+let supportItems = [];
+
+const titles = {
+ home:["Главная","Твоя студия создания контента"],
+ ideas:["Генератор контента","Идеи, заголовки и сценарии"],
+ planner:["Контент-план","Организуй свои публикации"],
+ covers:["Конструктор обложек","Создавай оформление для публикаций"],
+ analytics:["Аналитика","Статистика твоего контента"],
+ profile:["Профиль","Настройки аккаунта"],
+ admin:["Администрирование","Закрытая панель управления"]
 };
 
-let data;
-try{
-data={...initial,...JSON.parse(localStorage.getItem(KEY)||"{}")};
-}catch(e){data={...initial};}
-
-let lastResult="";
-
-function save(){
-localStorage.setItem(KEY,JSON.stringify(data));
+function toast(message){
+ $("toast").textContent=message;
+ $("toast").classList.remove("hidden");
+ clearTimeout(toast.timer);
+ toast.timer=setTimeout(()=>$("toast").classList.add("hidden"),3200);
+}
+function escapeHTML(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+function showNotice(message,error=false){
+ $("authNotice").textContent=message;
+ $("authNotice").className="notice "+(error?"error":"success");
+}
+function showAuth(){
+ $("app").classList.add("hidden");
+ $("auth").classList.remove("hidden");
+}
+function showApp(){
+ $("auth").classList.add("hidden");
+ $("app").classList.remove("hidden");
+}
+function navActive(name){
+ document.querySelectorAll("[data-page]").forEach(b=>{
+ b.classList.toggle("active",b.dataset.page===name);
+ });
+}
+function setPage(name){
+ if(name==="admin" && profile?.role!=="admin"){
+ toast("Нет доступа");
+ return;
+ }
+ currentPage=name;
+ navActive(name);
+ $("pageTitle").textContent=titles[name]?.[0]||"FRAGFLOW";
+ $("pageSubtitle").textContent=titles[name]?.[1]||"";
+ renderPage();
+}
+function setUserInfo(){
+ const name=profile?.display_name||user?.email?.split("@")[0]||"Пользователь";
+ $("sideName").textContent=name;
+ $("sideEmail").textContent=user?.email||"";
+ $("adminNav").classList.toggle("hidden",profile?.role!=="admin");
 }
 
-function notify(message){
-let t=document.getElementById("toast");
-t.textContent=message;
-t.style.display="block";
-clearTimeout(window.toastTimer);
-window.toastTimer=setTimeout(()=>t.style.display="none",2300);
+async function loadProfile(){
+ const {data,error}=await sb.from("profiles")
+  .select("id,display_name,role,created_at").eq("id",user.id).maybeSingle();
+ if(error) throw error;
+ profile=data;
+ if(!profile) throw new Error("Профиль не найден. Проверь, что SQL-триггер создания профиля выполнен.");
+ setUserInfo();
+}
+async function loadItems(){
+ const {data,error}=await sb.from("content_items")
+  .select("*").eq("user_id",user.id).order("created_at",{ascending:false});
+ if(error) throw error;
+ items=data||[];
+}
+async function loadSupport(){
+ if(profile?.role!=="admin") return;
+ const {data,error}=await sb.from("support_messages")
+  .select("id,user_id,message,created_at").order("created_at",{ascending:false}).limit(100);
+ if(error) throw error;
+ supportItems=data||[];
+}
+async function refreshData(){
+ await loadProfile();
+ await loadItems();
+ if(profile.role==="admin") await loadSupport();
+ setUserInfo();
 }
 
-function go(page){
-document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
-document.getElementById(page).classList.add("active");
-document.querySelectorAll("[data-page]").forEach(x=>{
-x.classList.toggle("active",x.dataset.page===page);
-});
-window.scrollTo(0,0);
-if(page==="planner")renderPlans();
+async function startApp(){
+ try{
+  await refreshData();
+  showApp();
+  setPage("home");
+ }catch(e){
+  console.error(e);
+  toast("Ошибка загрузки: "+e.message);
+ }
 }
 
-document.querySelectorAll("[data-page]").forEach(b=>{
-b.addEventListener("click",()=>go(b.dataset.page));
-});
-
-function format(n){
-return Number(n||0).toLocaleString("ru-RU");
-}
-
-function render(){
-document.getElementById("topName").textContent=data.name||"Creator";
-document.getElementById("profileName").value=data.name||"";
-document.getElementById("profileBio").value=data.bio||"";
-document.getElementById("profilePlatform").value=data.profilePlatform||"TikTok";
-
-let s=data.stats;
-["views","followers","likes","comments"].forEach(k=>{
-let cap=k[0].toUpperCase()+k.slice(1);
-document.getElementById("s"+cap).textContent=format(s[k]);
-document.getElementById("v"+cap).textContent=format(s[k]);
-});
-
-if(data.generationDate!==new Date().toDateString()){
-data.generationDate=new Date().toDateString();
-data.generations=0;
-save();
-}
-
-document.getElementById("quotaText").textContent=
-"Генерации: "+data.generations+" / 5 сегодня";
-document.getElementById("quotaBar").style.width=
-Math.min(100,data.generations/5*100)+"%";
-
-renderPlans();
-renderCalendar();
-}
-
-function generate(){
-if(data.generationDate!==new Date().toDateString()){
-data.generationDate=new Date().toDateString();
-data.generations=0;
-}
-if(data.generations>=5){
-notify("Лимит бесплатного тарифа исчерпан");
-return;
-}
-
-let topic=document.getElementById("topic").value.trim();
-let niche=document.getElementById("niche").value;
-let platform=document.getElementById("platform").value;
-let tone=document.getElementById("tone").value;
-
-if(!topic)topic="Моя новая публикация";
-
-let hooks=[
-"Ты точно этого не знал!",
-"Вот что изменило всё!",
-"3 ошибки, которые совершают почти все.",
-"Досмотри до конца — будет интересно!",
-"Я проверил это на собственном опыте."
-];
-
-let structures=[
-"Начни с неожиданного момента. Покажи пример. Объясни результат. Закончи вопросом аудитории.",
-"Покажи проблему. Разбери её по шагам. Дай полезный совет. Подведи итог.",
-"Покажи результат в начале. Расскажи историю. Раскрой детали. Оставь интригу."
-];
-
-let hook=hooks[Math.floor(Math.random()*hooks.length)];
-let structure=structures[Math.floor(Math.random()*structures.length)];
-
-lastResult=
-"ПЛАТФОРМА: "+platform+
-"\nНИША: "+niche+
-"\nТЕМА: "+topic+
-"\nСТИЛЬ: "+tone+
-"\n\nЗАЦЕПКА:\n"+hook+
-"\n\nСТРУКТУРА:\n"+structure+
-"\n\nЗАГОЛОВОК:\n"+topic+" — "+hook+
-"\n\nОПИСАНИЕ:\nСегодня разбираем тему: "+topic+
-". А что думаешь ты? Напиши в комментариях!"+
-"\n\nХЕШТЕГИ:\n#контент #creator #"+niche.toLowerCase().replaceAll(" ","");
-
-document.getElementById("result").textContent=lastResult;
-data.generations++;
-save();
-render();
-notify("Идея создана!");
-}
-
-function copyText(text){
-if(!text){notify("Нет текста для копирования");return;}
-if(navigator.clipboard){
-navigator.clipboard.writeText(text).then(()=>notify("Скопировано")).catch(()=>fallbackCopy(text));
-}else fallbackCopy(text);
-}
-
-function fallbackCopy(text){
-let x=document.createElement("textarea");
-x.value=text;
-document.body.appendChild(x);
-x.select();
-document.execCommand("copy");
-x.remove();
-notify("Скопировано");
-}
-
-function copyResult(){copyText(lastResult);}
-
-function addIdea(){
-if(!lastResult){notify("Сначала создай идею");return;}
-document.getElementById("pTitle").value=
-document.getElementById("topic").value||"Новая идея";
-document.getElementById("pDate").value=new Date().toISOString().slice(0,10);
-document.getElementById("pPlatform").value=document.getElementById("platform").value==="YouTube Shorts"?"YouTube":document.getElementById("platform").value;
-go("planner");
-}
-
-function addPlan(){
-let title=document.getElementById("pTitle").value.trim();
-let date=document.getElementById("pDate").value;
-if(!title||!date){notify("Заполни название и дату");return;}
-
-data.plans.push({
-id:Date.now(),
-title,date,
-platform:document.getElementById("pPlatform").value,
-status:document.getElementById("pStatus").value
-});
-save();
-renderPlans();
-renderCalendar();
-document.getElementById("pTitle").value="";
-notify("Добавлено в план");
-}
-
-function renderPlans(){
-let el=document.getElementById("planList");
-if(!el)return;
-if(!data.plans.length){
-el.innerHTML='<p class="muted">Пока публикаций нет.</p>';
-return;
-}
-el.innerHTML=[...data.plans].sort((a,b)=>a.date.localeCompare(b.date)).map(p=>
-`<div class="item"><div><b>${escapeHTML(p.title)}</b><small>${escapeHTML(p.date)} · ${escapeHTML(p.platform)} · ${escapeHTML(p.status)}</small></div><button onclick="deletePlan(${p.id})">Удалить</button></div>`
-).join("");
-}
-
-function deletePlan(id){
-data.plans=data.plans.filter(p=>p.id!==id);
-save();renderPlans();renderCalendar();
-notify("Запись удалена");
-}
-
-function renderCalendar(){
-let el=document.getElementById("homeCalendar");
-if(!el)return;
-let now=new Date();
-let monday=new Date(now);
-monday.setDate(now.getDate()-((now.getDay()+6)%7));
-let days=["Пн","Вт","Ср","Чт","Пт","Сб","Вс"];
-
-el.innerHTML=Array.from({length:7},(_,i)=>{
-let d=new Date(monday);
-d.setDate(monday.getDate()+i);
-let iso=d.toISOString().slice(0,10);
-let p=data.plans.find(x=>x.date===iso);
-return `<div class="day"><b>${days[i]}</b><small>${d.getDate()}.${d.getMonth()+1}</small>${p?`<em>${escapeHTML(p.title)}</em>`:""}</div>`;
-}).join("");
-}
-
-function useTemplate(text){
-document.getElementById("coverText").value=text;
-previewCover();
-notify("Шаблон выбран");
-}
-
-function previewCover(){
-document.getElementById("coverPreview").textContent=
-(document.getElementById("coverText").value||"FRAGFLOW").toUpperCase();
-}
-
-function saveAnalytics(){
-["views","followers","likes","comments"].forEach(k=>{
-let el=document.getElementById("a"+k[0].toUpperCase()+k.slice(1));
-if(el.value!=="")data.stats[k]=Math.max(0,Number(el.value));
-});
-save();render();notify("Статистика сохранена");
-}
-
-function saveProfile(){
-data.name=document.getElementById("profileName").value.trim()||"Creator";
-data.bio=document.getElementById("profileBio").value;
-data.profilePlatform=document.getElementById("profilePlatform").value;
-save();render();notify("Профиль сохранён");
-}
-
-function exportData(){
-let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
-let url=URL.createObjectURL(blob);
-let a=document.createElement("a");
-a.href=url;a.download="fragflow-backup.json";a.click();
-URL.revokeObjectURL(url);
-}
-
-function resetData(){
-if(!confirm("Удалить все данные приложения на этом устройстве?"))return;
-localStorage.removeItem(KEY);
-location.reload();
-}
-
-function sendSupport(){
-let title=document.getElementById("supportTitle").value.trim();
-let message=document.getElementById("supportText").value.trim();
-if(!title||!message){notify("Заполни оба поля");return;}
-data.support.push({title,message,date:new Date().toISOString()});
-save();
-document.getElementById("supportTitle").value="";
-document.getElementById("supportText").value="";
-notify("Обращение сохранено");
-}
-
-function upgrade(){
-alert("Тарифы FRAGFLOW PRO скоро появятся. Реальные платежи пока не подключены.");
-}
-
-function searchPage(){
-let q=document.getElementById("search").value.toLowerCase();
-let map={
-"главная":"home","генератор":"generator","идеи":"generator",
-"план":"planner","календарь":"planner",
-"конструктор":"templates","шаблоны":"templates",
-"аналитика":"analytics","профиль":"profile",
-"настройки":"settings","поддержка":"support"
+// AUTH
+$("authSwitch").onclick=()=>{
+ isRegister=!isRegister;
+ $("nameField").classList.toggle("hidden",!isRegister);
+ $("authSubmit").textContent=isRegister?"Создать аккаунт":"Войти";
+ $("authSwitch").textContent=isRegister?"Уже есть аккаунт? Войти":"Нет аккаунта? Зарегистрироваться";
+ $("password").autocomplete=isRegister?"new-password":"current-password";
 };
-let key=Object.keys(map).find(k=>q.includes(k));
-if(key){go(map[key]);notify("Раздел открыт");}
-else notify("Раздел не найден");
+$("authForm").onsubmit=async e=>{
+ e.preventDefault();
+ const email=$("email").value.trim();
+ const password=$("password").value;
+ $("authSubmit").disabled=true;
+ $("authSubmit").textContent="Подождите...";
+ try{
+  if(isRegister){
+   const displayName=$("displayName").value.trim();
+   const {data,error}=await sb.auth.signUp({
+    email,password,
+    options:{data:{display_name:displayName}}
+   });
+   if(error) throw error;
+   if(data.session){
+    user=data.user;
+    await startApp();
+   }else{
+    showNotice("Аккаунт создан. Проверь почту и подтверди регистрацию, затем войди.");
+   }
+  }else{
+   const {data,error}=await sb.auth.signInWithPassword({email,password});
+   if(error) throw error;
+   user=data.user;
+   await startApp();
+  }
+ }catch(err){
+  showNotice(err.message||"Не удалось выполнить вход",true);
+ }finally{
+  $("authSubmit").disabled=false;
+  $("authSubmit").textContent=isRegister?"Создать аккаунт":"Войти";
+ }
+};
+
+$("logout").onclick=async()=>{
+ await sb.auth.signOut();
+ user=null;profile=null;items=[];
+ showAuth();
+ toast("Ты вышел из аккаунта");
+};
+
+sb.auth.onAuthStateChange(async(event,session)=>{
+ if(session?.user && !user){
+  user=session.user;
+  await startApp();
+ }else if(!session){
+  user=null;profile=null;
+  showAuth();
+ }
+});
+
+// PAGE RENDERING
+function renderPage(){
+ if(!user) return;
+ const count=items.length;
+ const plans=items.filter(x=>x.kind==="plan").length;
+ const ideas=items.filter(x=>x.kind==="idea").length;
+
+ if(currentPage==="home"){
+  page.innerHTML=`
+   <div class="card" style="background:linear-gradient(120deg,#EAF4FF,#fff)">
+    <span class="tag">CREATOR WORKSPACE</span>
+    <h2 style="font-size:25px;margin-top:16px">Привет, ${escapeHTML(profile?.display_name||"создатель")}! 👋</h2>
+    <p class="muted">Добро пожаловать в FRAGFLOW. Здесь можно планировать и создавать контент.</p>
+    <button class="btn" data-go="ideas">Создать идею →</button>
+   </div>
+   <div class="grid3" style="margin-top:16px">
+    <div class="card"><div class="stat">${count}</div><div class="stat-label">Всего материалов</div></div>
+    <div class="card"><div class="stat">${ideas}</div><div class="stat-label">Идей</div></div>
+    <div class="card"><div class="stat">${plans}</div><div class="stat-label">Записей в плане</div></div>
+   </div>
+   <div class="card" style="margin-top:16px">
+    <h2>Быстрый доступ</h2>
+    <div class="actions">
+     <button class="btn secondary" data-go="ideas">✦ Генератор</button>
+     <button class="btn secondary" data-go="planner">▦ Планировщик</button>
+     <button class="btn secondary" data-go="covers">▧ Обложки</button>
+     <button class="btn secondary" data-go="analytics">▥ Аналитика</button>
+    </div>
+   </div>
+   <div class="card" style="margin-top:16px">
+    <h2>Последние материалы</h2>
+    ${renderItems(items.slice(0,5))}
+   </div>`;
+ }
+
+ if(currentPage==="ideas"){
+  page.innerHTML=`
+   <div class="card">
+    <h2>Генератор контента</h2>
+    <p class="muted">Выбери платформу и тему — получи основу для публикации.</p>
+    <label>Платформа</label>
+    <select id="ideaPlatform">
+     <option>TikTok</option><option>YouTube</option><option>YouTube Shorts</option>
+     <option>Instagram Reels</option><option>Telegram</option>
+    </select>
+    <label>Тема публикации</label>
+    <input id="ideaTopic" placeholder="Например: советы начинающим авторам">
+    <label>Формат</label>
+    <select id="ideaType">
+     <option value="video">Короткое видео</option>
+     <option value="story">История</option>
+     <option value="list">Полезный список</option>
+     <option value="review">Обзор</option>
+    </select>
+    <button class="btn full" id="generateIdea">✦ Создать идею</button>
+    <div id="ideaResult"></div>
+   </div>
+   <div class="notice">Сейчас используется встроенный генератор шаблонов. Для настоящей AI-генерации потребуется отдельное серверное подключение к AI API.</div>`;
+  $("generateIdea").onclick=generateIdea;
+ }
+
+ if(currentPage==="planner"){
+  page.innerHTML=`
+   <div class="card">
+    <h2>Добавить в контент-план</h2>
+    <input id="planTitle" placeholder="Название публикации">
+    <label>Дата публикации</label>
+    <input id="planDate" type="date">
+    <select id="planPlatform"><option>TikTok</option><option>YouTube</option><option>Instagram</option><option>Telegram</option><option>Другое</option></select>
+    <textarea id="planBody" placeholder="Описание, заметки, статус..."></textarea>
+    <button class="btn" id="savePlan">Сохранить в облако</button>
+   </div>
+   <div class="card" style="margin-top:16px">
+    <h2>Мой контент-план</h2>
+    ${renderItems(items.filter(x=>x.kind==="plan"))}
+   </div>`;
+  $("savePlan").onclick=savePlan;
+ }
+
+ if(currentPage==="covers"){
+  page.innerHTML=`
+   <div class="card">
+    <h2>Конструктор обложек</h2>
+    <label>Заголовок</label>
+    <input id="coverTitle" maxlength="70" placeholder="ТВОЙ ЗАГОЛОВОК">
+    <label>Подзаголовок</label>
+    <input id="coverSub" maxlength="100" placeholder="Короткое описание">
+    <label>Цвет фона</label>
+    <select id="coverColor">
+     <option value="blue">Голубой градиент</option>
+     <option value="dark">Тёмно-синий</option>
+     <option value="purple">Фиолетовый</option>
+     <option value="mint">Мятный</option>
+    </select>
+    <div class="cover" id="coverPreview"><div><h2>ТВОЙ ЗАГОЛОВОК</h2><p>Короткое описание</p><b>FRAGFLOW</b></div></div>
+    <button class="btn" id="downloadCover">Скачать PNG</button>
+   </div>`;
+  ["coverTitle","coverSub","coverColor"].forEach(id=>$(id).oninput=updateCover);
+  $("downloadCover").onclick=downloadCover;
+ }
+
+ if(currentPage==="analytics"){
+  const all=items.length;
+  const plans=items.filter(x=>x.kind==="plan").length;
+  const ideas=items.filter(x=>x.kind==="idea").length;
+  page.innerHTML=`
+   <div class="grid3">
+    <div class="card"><div class="stat">${all}</div><div class="stat-label">Всего материалов</div></div>
+    <div class="card"><div class="stat">${ideas}</div><div class="stat-label">Идеи</div></div>
+    <div class="card"><div class="stat">${plans}</div><div class="stat-label">План публикаций</div></div>
+   </div>
+   <div class="card" style="margin-top:16px">
+    <h2>Твоя активность</h2>
+    <p class="muted">Здесь отображается количество материалов, сохранённых во FRAGFLOW. Статистика просмотров и подписчиков из соцсетей пока не подключена.</p>
+    <div class="notice">Для реальной аналитики TikTok, YouTube и других платформ потребуются их API и разрешения.</div>
+   </div>`;
+ }
+
+ if(currentPage==="profile"){
+  page.innerHTML=`
+   <div class="card">
+    <h2>Мой профиль</h2>
+    <label>Имя</label>
+    <input id="profileName" maxlength="60" value="${escapeHTML(profile?.display_name||"")}">
+    <label>Email</label>
+    <input value="${escapeHTML(user.email||"")}" disabled>
+    <label>Роль</label>
+    <input value="${profile?.role==="admin"?"Администратор":"Пользователь"}" disabled>
+    <button class="btn" id="saveProfile">Сохранить профиль</button>
+   </div>
+   <div class="card" style="margin-top:16px">
+    <h2>Мои данные</h2>
+    <p class="muted">Материалы хранятся в облачной базе FRAGFLOW.</p>
+    <button class="btn secondary" id="exportData">Экспортировать мои данные</button>
+   </div>`;
+  $("saveProfile").onclick=saveProfile;
+  $("exportData").onclick=exportData;
+ }
+
+ if(currentPage==="admin"){
+  if(profile?.role!=="admin"){
+   page.innerHTML='<div class="card">Доступ запрещён.</div>';
+   return;
+  }
+  page.innerHTML=`
+   <div class="admin-title"><h2>FRAGFLOW ADMIN</h2><span class="tag">PRIVATE</span></div>
+   <div class="grid3">
+    <div class="card"><div class="stat" id="adminUsers">...</div><div class="stat-label">Пользователей</div></div>
+    <div class="card"><div class="stat">${items.length}</div><div class="stat-label">Материалов в твоём аккаунте</div></div>
+    <div class="card"><div class="stat">${supportItems.length}</div><div class="stat-label">Обращений</div></div>
+   </div>
+   <div class="card" style="margin-top:16px">
+    <h2>Пользователи</h2><div id="adminUserList">Загрузка...</div>
+   </div>
+   <div class="card" style="margin-top:16px">
+    <h2>Обращения пользователей</h2>
+    ${supportItems.length?supportItems.map(s=>`
+     <div class="item"><strong>${escapeHTML(s.message)}</strong>
+     <p>ID: ${escapeHTML(s.user_id)} · ${new Date(s.created_at).toLocaleString("ru-RU")}</p></div>`).join(""):'<p class="muted">Обращений пока нет.</p>'}
+   </div>
+   <div class="actions"><button class="btn secondary" id="adminRefresh">Обновить данные</button></div>`;
+  loadAdminUsers();
+  $("adminRefresh").onclick=async()=>{
+   try{await refreshData();setPage("admin");toast("Данные обновлены")}
+   catch(e){toast(e.message)}
+  };
+ }
 }
 
-function escapeHTML(text){
-return String(text).replace(/[&<>"']/g,c=>({
-"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-})[c]);
+function renderItems(list){
+ if(!list.length) return '<p class="muted">Пока здесь пусто.</p>';
+ return list.map(x=>`
+  <div class="item">
+   <strong>${escapeHTML(x.title)}</strong>
+   <p>${escapeHTML(x.body)}</p>
+   <div class="actions">
+    <span class="tag">${escapeHTML(x.kind==="plan"?"План":"Идея")}</span>
+    <button class="btn danger" data-delete="${escapeHTML(x.id)}">Удалить</button>
+   </div>
+  </div>`).join("");
 }
 
-render();
+async function saveItem(kind,title,body){
+ if(!title.trim()) return toast("Добавь название");
+ const {data,error}=await sb.from("content_items").insert({
+  user_id:user.id,kind,title:title.trim(),body:body.trim()
+ }).select().single();
+ if(error) throw error;
+ items.unshift(data);
+ toast("Сохранено в облако");
+ renderPage();
+}
+
+async function savePlan(){
+ try{
+  const date=$("planDate").value;
+  const platform=$("planPlatform").value;
+  const body=`Дата: ${date||"Не указана"}\nПлатформа: ${platform}\n\n${$("planBody").value}`;
+  await saveItem("plan",$("planTitle").value,body);
+ }catch(e){toast("Ошибка: "+e.message)}
+}
+
+function generateIdea(){
+ const topic=$("ideaTopic").value.trim();
+ if(!topic) return toast("Напиши тему");
+ const platform=$("ideaPlatform").value;
+ const type=$("ideaType").value;
+ const templates={
+  video:`Хук: «Ты тоже сталкивался с этим?»
+Основная часть: расскажи о ${topic}.
+Покажи 2–3 наглядных примера.
+Финал: предложи зрителю поделиться своим опытом.`,
+  story:`Начни с интересного события, связанного с темой «${topic}».
+Расскажи, что произошло, чему это научило и какой вывод можно сделать.`,
+  list:`Заголовок: «3 вещи, которые стоит знать о теме: ${topic}».
+1. Первый полезный совет.
+2. Второй важный момент.
+3. Практический вывод.`,
+  review:`Представь тему «${topic}».
+Расскажи, что в ней полезно, какие есть особенности и кому это может пригодиться.`
+ };
+ const result=`Платформа: ${platform}\n\n${templates[type]}`;
+ $("ideaResult").innerHTML=`
+  <div class="notice success" style="margin-top:18px">
+   <b>Твоя идея</b><p style="white-space:pre-wrap">${escapeHTML(result)}</p>
+   <button class="btn secondary" id="saveIdea">Сохранить идею</button>
+  </div>`;
+ $("saveIdea").onclick=async()=>{
+  try{await saveItem("idea",topic,result)}
+  catch(e){toast("Ошибка: "+e.message)}
+ };
+}
+
+async function saveProfile(){
+ const name=$("profileName").value.trim();
+ try{
+  const {error}=await sb.from("profiles")
+   .update({display_name:name}).eq("id",user.id);
+  if(error) throw error;
+  await loadProfile();
+  toast("Профиль сохранён");
+ }catch(e){toast("Ошибка: "+e.message)}
+}
+
+async function exportData(){
+ const blob=new Blob([JSON.stringify({
+  profile,content:items
+ },null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;a.download="fragflow-data.json";a.click();
+ URL.revokeObjectURL(url);
+}
+
+function updateCover(){
+ const title=$("coverTitle").value||"ТВОЙ ЗАГОЛОВОК";
+ const sub=$("coverSub").value||"Короткое описание";
+ const colors={
+  blue:"linear-gradient(135deg,#176BC4,#70C5FF)",
+  dark:"linear-gradient(135deg,#101C35,#31547F)",
+  purple:"linear-gradient(135deg,#5B43C5,#A78BFA)",
+  mint:"linear-gradient(135deg,#168D84,#83DCC7)"
+ };
+ $("coverPreview").style.background=colors[$("coverColor").value];
+ $("coverPreview").innerHTML=`<div><h2>${escapeHTML(title)}</h2><p>${escapeHTML(sub)}</p><b>FRAGFLOW</b></div>`;
+}
+
+function downloadCover(){
+ const title=$("coverTitle").value||"ТВОЙ ЗАГОЛОВОК";
+ const sub=$("coverSub").value||"Короткое описание";
+ const colors={
+  blue:["#176BC4","#70C5FF"],dark:["#101C35","#31547F"],
+  purple:["#5B43C5","#A78BFA"],mint:["#168D84","#83DCC7"]
+ }[$("coverColor").value];
+ const canvas=document.createElement("canvas");
+ canvas.width=1080;canvas.height=1080;
+ const ctx=canvas.getContext("2d");
+ const g=ctx.createLinearGradient(0,0,1080,1080);
+ g.addColorStop(0,colors[0]);g.addColorStop(1,colors[1]);
+ ctx.fillStyle=g;ctx.fillRect(0,0,1080,1080);
+ ctx.textAlign="center";ctx.fillStyle="white";
+ ctx.font="bold 86px Arial";
+ const words=title.toUpperCase().split(" ");
+ let lines=[],line="";
+ words.forEach(w=>{
+  const test=line?line+" "+w:w;
+  if(ctx.measureText(test).width>900&&line){lines.push(line);line=w}
+  else line=test;
+ });
+ if(line)lines.push(line);
+ let y=460-(lines.length-1)*55;
+ lines.forEach(t=>{ctx.fillText(t,540,y);y+=110});
+ ctx.font="36px Arial";ctx.fillText(sub,540,y+40,900);
+ ctx.font="bold 30px Arial";ctx.fillText("FRAGFLOW",540,950);
+ const a=document.createElement("a");
+ a.download="fragflow-cover.png";a.href=canvas.toDataURL("image/png");a.click();
+}
+
+async function loadAdminUsers(){
+ const box=$("adminUserList");
+ try{
+  const {data,error}=await sb.from("profiles")
+   .select("id,display_name,role,created_at")
+   .order("created_at",{ascending:false}).limit(100);
+  if(error) throw error;
+  $("adminUsers").textContent=data.length;
+  box.innerHTML=data.map(p=>`
+   <div class="item">
+    <strong>${escapeHTML(p.display_name||"Без имени")}</strong>
+    <p>${escapeHTML(p.id)}</p>
+    <span class="tag">${escapeHTML(p.role)}</span>
+    <p>${new Date(p.created_at).toLocaleDateString("ru-RU")}</p>
+   </div>`).join("")||'<p class="muted">Пользователей пока нет.</p>';
+ }catch(e){
+  box.textContent="Не удалось загрузить пользователей: "+e.message;
+ }
+}
+
+// SUPPORT FORM AVAILABLE FROM PROFILE
+function addSupportForm(){
+ const card=document.createElement("div");
+ card.className="card";
+ card.style.marginTop="16px";
+ card.innerHTML=`
+  <h2>Поддержка</h2>
+  <textarea id="supportText" maxlength="2000" placeholder="Опиши вопрос или проблему..."></textarea>
+  <button class="btn secondary" id="sendSupport">Отправить обращение</button>`;
+ page.appendChild(card);
+ $("sendSupport").onclick=async()=>{
+  const message=$("supportText").value.trim();
+  if(!message) return toast("Напиши сообщение");
+  try{
+   const {error}=await sb.from("support_messages").insert({
+    user_id:user.id,message
+   });
+   if(error) throw error;
+   $("supportText").value="";
+   toast("Обращение отправлено");
+  }catch(e){toast("Ошибка: "+e.message)}
+ };
+}
+
+// EVENTS
+document.addEventListener("click",async e=>{
+ const go=e.target.closest("[data-go]");
+ if(go){setPage(go.dataset.go);return}
+ const nav=e.target.closest("[data-page]");
+ if(nav){setPage(nav.dataset.page);return}
+ const del=e.target.closest("[data-delete]");
+ if(del){
+  if(!confirm("Удалить этот материал?")) return;
+  try{
+   const {error}=await sb.from("content_items").delete().eq("id",del.dataset.delete);
+   if(error) throw error;
+   items=items.filter(x=>x.id!==del.dataset.delete);
+   toast("Материал удалён");renderPage();
+  }catch(err){toast("Ошибка удаления: "+err.message)}
+ }
+});
+
+let brandClicks=0,brandTimer;
+$("brand").addEventListener("click",()=>{
+ brandClicks++;
+ clearTimeout(brandTimer);
+ brandTimer=setTimeout(()=>brandClicks=0,1800);
+ if(brandClicks>=5){
+  brandClicks=0;
+  if(profile?.role==="admin"){
+   setPage("admin");
+  }else{
+   toast("Доступ запрещён");
+  }
+ }
+});
+
+// Support shown in profile
+const originalRenderPage=renderPage;
+const observer=new MutationObserver(()=>{
+ if(currentPage==="profile"&&user&&!$("sendSupport")) addSupportForm();
+});
+observer.observe(page,{childList:true});
+
+async function boot(){
+ const {data,error}=await sb.auth.getSession();
+ if(error){console.error(error);showAuth();return}
+ if(data.session){
+  user=data.session.user;
+  await startApp();
+ }else{
+  showAuth();
+ }
+}
+boot();
+
+})();
 </script>
 </body>
-  </html>
+</html>
