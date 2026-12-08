@@ -1,0 +1,1754 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#F3F8FF">
+<title>FRAGFLOW 6.2 — Ultimate Creator Studio</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://unpkg.com/@ffmpeg/ffmpeg@0.11.6/dist/ffmpeg.min.js"></script>
+<style>
+:root{--bg:#F3F8FF;--card:#fff;--blue:#287FE5;--blue2:#69B8FF;--soft:#E9F3FF;--text:#172B45;--muted:#71849B;--border:#DFEAF5;--green:#16A36A;--red:#D95353;--shadow:0 8px 30px #173e6509}
+*{box-sizing:border-box}html,body{margin:0;width:100%;max-width:100%;overflow-x:hidden}
+body{background:var(--bg);color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,textarea,select{font:inherit;max-width:100%}button{cursor:pointer}.hidden{display:none!important}
+#auth{min-height:100vh;display:grid;place-items:center;padding:20px}
+.auth-card{width:100%;max-width:430px;background:white;padding:30px;border:1px solid var(--border);border-radius:25px;box-shadow:0 15px 45px #173e6510}
+.logo{font-size:34px;font-weight:950;letter-spacing:-1.8px;color:var(--blue);cursor:pointer;user-select:none}.logo span{color:var(--text)}
+.subtitle{color:var(--muted);font-size:14px;margin:8px 0 24px}
+input,textarea,select{width:100%;padding:12px 13px;border:1px solid var(--border);border-radius:12px;background:white;color:var(--text);outline:none;margin:7px 0}
+input:focus,textarea:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px #2584e812}
+textarea{min-height:100px;resize:vertical}
+.btn{border:0;border-radius:12px;padding:11px 15px;background:var(--blue);color:white;font-weight:750;transition:.15s}
+.btn:hover{filter:brightness(.96)}.btn:disabled{opacity:.6;cursor:wait}
+.btn.secondary{background:var(--soft);color:var(--blue)}.btn.danger{background:#FFF0F0;color:var(--red)}.btn.ghost{background:#F4F7FB;color:#536A83}.btn.full{width:100%;margin-top:10px}
+#app{min-height:100vh;width:100%;max-width:100%;display:grid;grid-template-columns:245px minmax(0,1fr)}
+.sidebar{background:white;border-right:1px solid var(--border);padding:18px 13px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.brand{padding:7px 12px 20px;cursor:pointer;user-select:none}.brand small,.mobile-brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:2px;margin-top:4px}
+.nav{display:flex;align-items:center;gap:11px;text-align:left;width:100%;border:0;background:transparent;padding:11px 12px;border-radius:12px;color:#526981;font-weight:650;min-width:0}
+.nav.active,.nav:hover{background:var(--soft);color:var(--blue)}.nav .ico{width:22px;text-align:center;font-size:18px;flex-shrink:0}
+.side-bottom{margin-top:auto}.user-mini{padding:12px;border:1px solid var(--border);border-radius:14px;overflow:hidden;font-size:13px}
+.user-mini small{display:block;color:var(--muted);overflow-wrap:anywhere;margin-top:4px}
+main{min-width:0;width:100%;max-width:1500px;padding:26px;margin:auto;overflow-x:hidden}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px;min-width:0}
+.top-left{display:flex;flex-direction:column;gap:10px;min-width:0}.mobile-brand{display:none;cursor:pointer;user-select:none;padding:5px 0;width:max-content}
+h1{font-size:27px;margin:0 0 6px;letter-spacing:-.8px}h2{font-size:19px;margin:0 0 14px}h3{font-size:15px;margin:0 0 8px}
+p{line-height:1.5}.muted{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.card{background:white;border:1px solid var(--border);border-radius:18px;padding:18px;min-width:0;box-shadow:var(--shadow)}
+.hero{background:linear-gradient(120deg,#E5F2FF,#fff 75%);padding:25px}.hero h2{font-size:26px;margin:13px 0 8px}
+.stat{font-size:29px;font-weight:900;color:var(--blue);margin-top:8px}.stat-label{color:var(--muted);font-size:12px}
+.actions{display:flex;gap:12px;row-gap:12px;flex-wrap:wrap;margin-top:14px}.actions>.btn{margin:0;min-height:42px}
+button.btn{white-space:normal;line-height:1.25}.card .btn+.btn{margin-top:10px}.card .actions .btn+.btn{margin-top:0}
+#page{display:flex;flex-direction:column;gap:15px}#page>.card{margin-top:0!important}
+.top-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.back-btn{display:none}.back-btn.visible{display:inline-flex}
+.file-preview-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:10px;margin-top:12px}.file-preview{border:1px solid var(--border);border-radius:12px;padding:8px;min-width:0;background:#FBFDFF}.file-preview img,.file-preview video{width:100%;height:88px;object-fit:cover;border-radius:8px;background:#eaf1f8}.file-preview small{display:block;overflow-wrap:anywhere;margin:6px 0;color:var(--muted);font-size:10px}.file-preview .btn{padding:6px 8px;font-size:11px;width:100%;margin:0}
+.item{padding:13px 0;border-bottom:1px solid var(--border);min-width:0}.item:last-child{border:0}
+.item strong{display:block;overflow-wrap:anywhere}.item p{margin:6px 0;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
+.tag{display:inline-block;background:var(--soft);color:var(--blue);padding:5px 9px;border-radius:30px;font-size:10px;font-weight:800}
+.notice{padding:12px 14px;border-radius:12px;background:var(--soft);color:#326b9f;font-size:13px;margin:12px 0}
+.error{background:#FFF0F0;color:#A83E3E}.success{background:#E9F9F1;color:#147A50}
+.progress{height:9px;background:#EAF1F8;border-radius:20px;overflow:hidden;margin-top:10px}.progress span{display:block;height:100%;background:linear-gradient(90deg,#2584E8,#70C5FF);border-radius:20px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.toolbar input{flex:1;min-width:130px;margin:0}.toolbar select{width:auto;min-width:110px;margin:0}
+.month-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:13px}
+.month-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.day-name{text-align:center;color:var(--muted);font-size:10px;padding:6px 0}
+.day{min-height:65px;background:#F8FBFF;border:1px solid var(--border);border-radius:9px;padding:5px;font-size:11px;overflow:hidden;min-width:0}
+.day.today{border:2px solid var(--blue);background:#EEF6FF}.day.muted-day{opacity:.4}
+.day-event{display:block;background:#DCEEFF;color:#2369AD;border-radius:5px;padding:3px;margin-top:3px;font-size:9px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cover{background:linear-gradient(135deg,#176BC4,#70C5FF);color:white;min-height:210px;border-radius:16px;display:grid;place-items:center;text-align:center;padding:20px;margin:12px 0;overflow:hidden;overflow-wrap:anywhere}
+.cover h2{font-size:30px;max-width:100%;margin:0}.cover p{overflow-wrap:anywhere}.cover b{letter-spacing:3px}
+.mobilebar{display:none}#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#172B45;color:white;padding:12px 17px;border-radius:12px;z-index:99;max-width:90%;font-size:13px;box-shadow:0 5px 25px #0002;text-align:center}
+.modal{position:fixed;inset:0;background:#10243c88;z-index:80;display:grid;place-items:center;padding:16px}
+.modal-box{background:white;border-radius:18px;padding:20px;width:100%;max-width:560px;max-height:88vh;overflow:auto}
+.badge-row{display:flex;gap:7px;flex-wrap:wrap}.tile{border:1px solid var(--border);border-radius:14px;padding:14px;background:#FBFDFF;min-width:0}.tile .big{font-size:25px}
+.table-wrap{width:100%;overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:10px 8px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}th{color:var(--muted);font-size:11px}
+.file-list{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.pro-label{background:#FFF4D8;color:#94620C}
+@media(max-width:850px){#app{display:block;padding-bottom:82px}.sidebar{display:none}main{padding:15px 13px}.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}
+.mobilebar{display:flex;position:fixed;z-index:30;bottom:0;left:0;right:0;width:100%;background:white;border-top:1px solid var(--border);padding:7px 5px;justify-content:flex-start;gap:5px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}.mobilebar::-webkit-scrollbar{display:none}
+.mobilebar button{flex:0 0 66px;min-width:66px;border:0;background:none;color:var(--muted);font-size:9px;display:grid;gap:3px;justify-items:center;white-space:nowrap;padding:6px 3px;border-radius:10px}
+.mobilebar button.active{color:var(--blue)}.mobilebar b{font-size:18px}.top{align-items:flex-start}.mobile-brand{display:block}.mobile-brand .logo{font-size:35px}h1{font-size:22px}}
+@media(max-width:520px){.top-actions .tag{display:none}.top{gap:8px}.back-btn{padding:9px 11px;font-size:12px}.grid,.grid3{grid-template-columns:1fr}.auth-card{padding:22px}.day{min-height:52px;padding:3px;font-size:9px}.day-event{font-size:8px}.card{padding:15px}.top>.tag{font-size:8px}}
+</style>
+</head>
+<body>
+<div id="toast" class="hidden"></div>
+<div id="modal" class="modal hidden"><div class="modal-box" id="modalBox"></div></div>
+
+<section id="auth">
+ <div class="auth-card">
+  <div class="logo">FRAG<span>FLOW</span></div>
+  <div class="subtitle">Ultimate Creator Studio 6.2</div>
+  <div id="authNotice" class="notice hidden"></div>
+  <form id="authForm">
+   <label>Email</label><input id="email" type="email" autocomplete="email" required placeholder="you@example.com">
+   <button class="btn full" id="authSubmit" type="submit">Получить ссылку для входа</button>
+  </form>
+  <p class="muted" style="font-size:12px">Одноразовая ссылка придёт на твою почту. Пароль не нужен.</p>
+ </div>
+</section>
+
+<div id="app" class="hidden">
+ <aside class="sidebar">
+  <div class="brand" id="brand"><div class="logo">FRAG<span>FLOW</span></div><small>ULTIMATE MAX 6.2</small></div>
+  <button class="nav active" data-page="home"><span class="ico">⌂</span>Главная</button>
+  <button class="nav" data-page="assistant"><span class="ico">✧</span>AI-помощник</button>
+  <button class="nav" data-page="autoedit"><span class="ico">🎬</span>Автомонтаж <span class="tag pro-label">PRO</span></button>
+  <button class="nav" data-page="ideas"><span class="ico">✦</span>Генератор</button>
+  <button class="nav" data-page="planner"><span class="ico">▦</span>Контент-план</button>
+  <button class="nav" data-page="library"><span class="ico">▤</span>Библиотека</button>
+  <button class="nav" data-page="covers"><span class="ico">▧</span>Обложки</button>
+  <button class="nav" data-page="projects"><span class="ico">◫</span>Проекты</button>
+  <button class="nav" data-page="storage"><span class="ico">☁</span>Хранилище</button>
+  <button class="nav" data-page="achievements"><span class="ico">🏆</span>Достижения</button>
+  <button class="nav" data-page="wallet"><span class="ico">💎</span>Кошелёк</button>
+  <button class="nav" data-page="gaming"><span class="ico">🎮</span>Gaming Creator</button>
+  <button class="nav" data-page="community"><span class="ico">🌐</span>Сообщество</button>
+  <button class="nav" data-page="cloud"><span class="ico">☁</span>Cloud Projects</button>
+  <button class="nav" data-page="notifications"><span class="ico">♧</span>Уведомления</button>
+  <button class="nav" data-page="analytics"><span class="ico">▥</span>Аналитика <span class="tag pro-label">PRO</span></button>
+  <button class="nav" data-page="team"><span class="ico">♧</span>Команда <span class="tag pro-label">PRO</span></button>
+  <button class="nav" data-page="pro"><span class="ico">◆</span>FRAGFLOW PRO</button>
+  <button class="nav" data-page="profile"><span class="ico">◉</span>Профиль</button>
+  <button class="nav hidden" id="adminNav" data-page="admin"><span class="ico">⌘</span>Администрирование</button>
+  <div class="side-bottom"><div class="user-mini"><b id="sideName">Пользователь</b><small id="sideEmail"></small></div><button class="nav" id="logout">↪ Выйти</button></div>
+ </aside>
+ <main>
+  <div class="top"><div class="top-left">
+   <div class="mobile-brand" id="brandMobile"><div class="logo">FRAG<span>FLOW</span></div><small>ULTIMATE MAX 6.2</small></div>
+   <div><h1 id="pageTitle">Главная</h1><div class="muted" id="pageSubtitle">Твоя творческая рабочая область</div></div>
+  </div><div class="top-actions"><button class="btn secondary back-btn" id="pageBack" type="button">← Назад</button><span class="tag">VERSION 6.2 ULTIMATE</span></div></div>
+  <div id="page"></div>
+ </main>
+ <nav class="mobilebar">
+  <button class="active" data-page="home"><b>⌂</b>Главная</button><button data-page="autoedit"><b>🎬</b>Видео</button>
+  <button data-page="gaming"><b>🎮</b>Игры</button><button data-page="cloud"><b>☁</b>Облако</button>
+  <button data-page="wallet"><b>💎</b>Кошелёк</button><button data-page="community"><b>🌐</b>Лента</button><button data-page="profile"><b>◉</b>Профиль</button>
+ </nav>
+</div>
+
+<script>
+(()=>{
+"use strict";
+
+const SUPABASE_URL="https://gwgyakbygirkopftbgmf.supabase.co";
+const SUPABASE_KEY="sb_publishable_BIG_4e8N7LBmSDtg6V2k4Q_-PqIQmWp";
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id),page=$("page");
+
+let user=null,profile=null,items=[],supportItems=[],adminUsers=[],adminItems=[],promoCodes=[],redemptions=[],currentPage="home",appStarting=false,calendarDate=new Date(),xp=0;
+let lastEditPlan=null;
+let pageHistory=[];
+let editSelectedFiles=[];
+let editPreviewUrls=[];
+let ffmpegInstance=null;
+let ffmpegLoading=null;
+let videoOutputUrl=null;
+
+const proPages=["autoedit","analytics","team"];
+
+const titles={
+ home:["Главная","Твоя творческая рабочая область"],
+ assistant:["AI Creator Assistant","Помощник для идей и сценариев"],
+ autoedit:["AI Auto Edit Studio","Автомонтаж и PRO Prompt Assistant"],
+ ideas:["Генератор контента","Создавай идеи и сценарии"],
+ planner:["Контент-план","Планируй публикации по датам"],
+ library:["Библиотека","Все твои сохранённые материалы"],
+ covers:["Конструктор обложек","Создавай оформление публикаций"],
+ projects:["Мои проекты","Разделяй разные направления контента"],
+ storage:["Хранилище","Твои материалы и резервные копии"],
+ achievements:["Достижения","Развивай свой уровень автора"],
+ wallet:["Кошелёк","Баланс кредитов и история операций"],
+ gaming:["Gaming Creator","Шаблоны для игровых роликов и клипов"],
+ community:["Creator Community","Публикации и работы авторов"],
+ cloud:["Cloud Projects","Облачные проекты и версии"],
+ notifications:["Уведомления","Следи за своими задачами"],
+ analytics:["PRO Аналитика","Статистика твоей активности"],
+ team:["Командный режим PRO","Инструменты совместной работы"],
+ pro:["FRAGFLOW PRO","Расширенные возможности платформы"],
+ profile:["Профиль","Настройки аккаунта"],
+ admin:["Администрирование","Управление платформой"]
+};
+
+function toast(m){
+ $("toast").textContent=m;
+ $("toast").classList.remove("hidden");
+ clearTimeout(toast.timer);
+ toast.timer=setTimeout(()=>$("toast").classList.add("hidden"),3500);
+}
+function esc(v){
+ return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function showNotice(m,err=false){
+ $("authNotice").textContent=m;
+ $("authNotice").className="notice "+(err?"error":"success");
+}
+function showAuth(){$("app").classList.add("hidden");$("auth").classList.remove("hidden")}
+function showApp(){$("auth").classList.add("hidden");$("app").classList.remove("hidden")}
+function storageKey(){return "fragflow33_"+(user?.id||"guest")}
+function loadLocal(){
+ try{xp=Number(JSON.parse(localStorage.getItem(storageKey())||"{}").xp)||0}
+ catch(e){xp=0}
+}
+function saveLocal(){
+ try{localStorage.setItem(storageKey(),JSON.stringify({xp}))}catch(e){}
+}
+function addXP(n){xp+=n;saveLocal()}
+function totalXP(){return xp+Number(profile?.xp||0)}
+
+function isPro(){
+ return profile?.role==="admin" ||
+  (profile?.pro_until && new Date(profile.pro_until).getTime()>Date.now());
+}
+
+function navActive(name){
+ document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
+}
+function goBack(){
+ const previous=pageHistory.pop()||"home";
+ setPage(previous,{replace:true});
+}
+function setUserInfo(){
+ $("sideName").textContent=profile?.display_name||user?.email?.split("@")[0]||"Пользователь";
+ $("sideEmail").textContent=user?.email||"";
+ $("adminNav").classList.toggle("hidden",profile?.role!=="admin");
+}
+function setPage(name,options={}){
+ if(!titles[name])return;
+ if(name==="admin"&&profile?.role!=="admin")return toast("Нет доступа");
+ if(name!==currentPage&&!options.replace){pageHistory.push(currentPage);if(pageHistory.length>40)pageHistory.shift()}
+ currentPage=name;
+ const back=$("pageBack");if(back)back.classList.toggle("visible",pageHistory.length>0);
+ navActive(name);
+ $("pageTitle").textContent=titles[name][0];
+ $("pageSubtitle").textContent=titles[name][1];
+ renderPage();
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+async function loadProfile(){
+ const {data,error}=await sb.from("profiles")
+  .select("id,display_name,role,created_at,xp,bonus_credits,pro_until")
+  .eq("id",user.id).maybeSingle();
+ if(error)throw error;
+ if(!data)throw new Error("Профиль не найден. Проверь создание профиля в Supabase.");
+ profile=data;
+ setUserInfo();
+}
+async function loadItems(){
+ const {data,error}=await sb.from("content_items").select("*")
+  .eq("user_id",user.id).order("created_at",{ascending:false});
+ if(error)throw error;
+ items=data||[];
+}
+async function loadSupport(){
+ const {data,error}=await sb.from("support_messages")
+  .select("id,user_id,message,created_at").order("created_at",{ascending:false}).limit(100);
+ if(error)throw error;
+ supportItems=data||[];
+}
+async function loadAdminData(){
+ if(profile?.role!=="admin")return;
+ const results=await Promise.all([
+  sb.from("profiles").select("id,display_name,role,created_at,xp,bonus_credits,pro_until").order("created_at",{ascending:false}).limit(500),
+  sb.from("content_items").select("id,user_id,kind,title,body,created_at").order("created_at",{ascending:false}).limit(500),
+  sb.from("promo_codes").select("*").order("created_at",{ascending:false}),
+  sb.from("promo_redemptions").select("*").order("redeemed_at",{ascending:false}).limit(200),
+  sb.from("support_messages").select("id,user_id,message,created_at").order("created_at",{ascending:false}).limit(100)
+ ]);
+ const names=["Пользователи","Материалы","Промокоды","История активаций","Обращения"];
+ results.forEach((r,i)=>{if(r.error)throw new Error(names[i]+": "+r.error.message)});
+ adminUsers=results[0].data||[];
+ adminItems=results[1].data||[];
+ promoCodes=results[2].data||[];
+ redemptions=results[3].data||[];
+ supportItems=results[4].data||[];
+}
+async function refreshData(){
+ await loadProfile();
+ await loadItems();
+ if(profile.role==="admin")await loadAdminData();
+ setUserInfo();
+}
+async function startApp(){
+ if(appStarting)return;
+ appStarting=true;
+ try{
+  await refreshData();
+  loadLocal();
+  showApp();
+  setPage("home");
+ }catch(e){
+  console.error(e);
+  toast("Ошибка загрузки: "+e.message);
+  showAuth();
+ }finally{appStarting=false}
+}
+
+$("authForm").onsubmit=async e=>{
+ e.preventDefault();
+ const email=$("email").value.trim().toLowerCase(),b=$("authSubmit");
+ if(!email)return;
+ b.disabled=true;b.textContent="Отправляем...";
+ try{
+  const redirectUrl=window.location.origin+window.location.pathname;
+  const {error}=await sb.auth.signInWithOtp({
+   email,options:{emailRedirectTo:redirectUrl,shouldCreateUser:true}
+  });
+  if(error)throw error;
+  showNotice("Письмо отправлено! Открой почту и нажми ссылку для входа.");
+ }catch(err){showNotice(err.message||"Не удалось отправить письмо.",true)}
+ finally{b.disabled=false;b.textContent="Получить ссылку для входа"}
+};
+$("logout").onclick=async()=>{
+ await sb.auth.signOut();
+ user=null;profile=null;items=[];
+ showAuth();toast("Ты вышел из аккаунта");
+};
+sb.auth.onAuthStateChange((event,session)=>{
+ if(session?.user){
+  if(!user||user.id!==session.user.id){
+   user=session.user;
+   setTimeout(()=>startApp(),0);
+  }
+ }else{
+  user=null;profile=null;items=[];showAuth();
+ }
+});
+
+function getPlanDate(x){
+ const m=String(x.body||"").match(/Дата:\s*(\d{4}-\d{2}-\d{2})/);
+ return m?m[1]:"";
+}
+function getPlanPlatform(x){
+ const m=String(x.body||"").match(/Платформа:\s*([^\n]+)/);
+ return m?m[1]:"";
+}
+function getPlanStatus(x){
+ const m=String(x.body||"").match(/Статус:\s*([^\n]+)/);
+ return m?m[1]:"Идея";
+}
+function dateKey(d){
+ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+function plans(){return items.filter(x=>x.kind==="plan")}
+function ideas(){return items.filter(x=>x.kind==="idea")}
+function projects(){return items.filter(x=>x.kind==="project")}
+function tasks(){return items.filter(x=>x.kind==="task")}
+
+function renderItems(list){
+ if(!list.length)return '<p class="muted">Пока здесь пусто.</p>';
+ return list.map(x=>`<div class="item">
+ <strong>${esc(x.title)}</strong><p>${esc(x.body)}</p>
+ <div class="actions"><span class="tag">${esc(x.kind)}</span>
+ <button class="btn secondary" data-edit="${esc(x.id)}">Изменить</button>
+ <button class="btn ghost" data-copy="${esc(x.id)}">Копировать</button>
+ <button class="btn danger" data-delete="${esc(x.id)}">Удалить</button></div></div>`).join("");
+}
+async function saveItem(kind,title,body){
+ if(!title.trim())return toast("Добавь название");
+ const {data,error}=await sb.from("content_items").insert({
+  user_id:user.id,kind,title:title.trim(),body:body.trim()
+ }).select().single();
+ if(error)throw error;
+ items.unshift(data);
+ addXP(5);
+ toast("Сохранено в облако · +5 XP");
+ setPage(currentPage);
+}
+async function deleteItem(id){
+ if(!confirm("Удалить этот материал?"))return;
+ const {error}=await sb.from("content_items").delete().eq("id",id).eq("user_id",user.id);
+ if(error)throw error;
+ items=items.filter(x=>String(x.id)!==String(id));
+ toast("Материал удалён");
+ renderPage();
+}
+function openModal(html){
+ $("modalBox").innerHTML=html;
+ $("modal").classList.remove("hidden");
+}
+function closeModal(){$("modal").classList.add("hidden")}
+$("modal").addEventListener("click",e=>{if(e.target===$("modal"))closeModal()});
+
+function editItem(id){
+ const x=items.find(a=>String(a.id)===String(id));
+ if(!x)return;
+ openModal(`<h2>Редактирование материала</h2>
+ <label>Название</label><input id="editTitle" value="${esc(x.title)}">
+ <label>Описание</label><textarea id="editBody">${esc(x.body)}</textarea>
+ <div class="actions"><button class="btn" id="saveEdit">Сохранить</button>
+ <button class="btn ghost" id="cancelEdit">Отмена</button></div>`);
+ $("cancelEdit").onclick=closeModal;
+ $("saveEdit").onclick=async()=>{
+  const title=$("editTitle").value.trim(),body=$("editBody").value.trim();
+  if(!title)return toast("Добавь название");
+  try{
+   const {data,error}=await sb.from("content_items").update({title,body})
+    .eq("id",id).eq("user_id",user.id).select().single();
+   if(error)throw error;
+   items=items.map(a=>String(a.id)===String(id)?data:a);
+   closeModal();toast("Изменения сохранены");renderPage();
+  }catch(e){toast("Ошибка: "+e.message)}
+ };
+}
+function filterLibrary(){
+ const q=$("librarySearch").value.toLowerCase().trim(),kind=$("libraryFilter").value;
+ const filtered=items.filter(x=>(kind==="all"||x.kind===kind)&&
+  (String(x.title).toLowerCase().includes(q)||String(x.body).toLowerCase().includes(q)));
+ $("libraryResults").innerHTML=renderItems(filtered);
+}
+function renderCalendar(){
+ const root=$("calendar");if(!root)return;
+ const y=calendarDate.getFullYear(),m=calendarDate.getMonth();
+ const first=new Date(y,m,1),start=(first.getDay()+6)%7;
+ const days=new Date(y,m+1,0).getDate(),prevDays=new Date(y,m,0).getDate();
+ const today=dateKey(new Date());
+ $("monthLabel").textContent=calendarDate.toLocaleDateString("ru-RU",{month:"long",year:"numeric"});
+ let html=["Пн","Вт","Ср","Чт","Пт","Сб","Вс"].map(a=>`<div class="day-name">${a}</div>`).join("");
+ for(let i=0;i<42;i++){
+  let d,cls="",key;
+  if(i<start){d=prevDays-start+i+1;cls="muted-day";key=dateKey(new Date(y,m-1,d))}
+  else if(i>=start+days){d=i-start-days+1;cls="muted-day";key=dateKey(new Date(y,m+1,d))}
+  else{d=i-start+1;key=dateKey(new Date(y,m,d))}
+  if(key===today)cls+=" today";
+  const ev=plans().filter(x=>getPlanDate(x)===key);
+  html+=`<div class="day ${cls}"><b>${d}</b>
+   ${ev.slice(0,2).map(x=>`<span class="day-event" title="${esc(x.title)}">${esc(x.title)}</span>`).join("")}
+   ${ev.length>2?`<span class="day-event">+${ev.length-2}</span>`:""}
+  </div>`;
+ }
+ root.innerHTML=`<div class="month-grid">${html}</div>`;
+}
+function addSupportForm(){
+ const card=document.createElement("div");
+ card.className="card";card.style.marginTop="15px";
+ card.innerHTML=`<h2>Поддержка</h2>
+ <textarea id="supportText" maxlength="2000" placeholder="Опиши вопрос или проблему..."></textarea>
+ <button class="btn secondary" id="sendSupport">Отправить обращение</button>`;
+ page.appendChild(card);
+ $("sendSupport").onclick=async()=>{
+  const message=$("supportText").value.trim();
+  if(!message)return toast("Напиши сообщение");
+  try{
+   const {error}=await sb.from("support_messages").insert({user_id:user.id,message});
+   if(error)throw error;
+   $("supportText").value="";
+   toast("Обращение отправлено");
+  }catch(e){toast("Ошибка: "+e.message)}
+ };
+}
+
+function coverColors(){
+ return {
+  blue:["#176BC4","#70C5FF"],dark:["#101C35","#31547F"],
+  purple:["#5B43C5","#A78BFA"],mint:["#168D84","#83DCC7"],
+  sunset:["#E66A45","#F6C66B"]
+ };
+}
+function updateCover(){
+ const title=$("coverTitle").value||"ТВОЙ ЗАГОЛОВОК";
+ const sub=$("coverSub").value||"Короткое описание";
+ const size=$("coverSize").value;
+ const colors={
+  blue:"linear-gradient(135deg,#176BC4,#70C5FF)",
+  dark:"linear-gradient(135deg,#101C35,#31547F)",
+  purple:"linear-gradient(135deg,#5B43C5,#A78BFA)",
+  mint:"linear-gradient(135deg,#168D84,#83DCC7)",
+  sunset:"linear-gradient(135deg,#E66A45,#F6C66B)"
+ };
+ $("coverPreview").style.background=colors[$("coverColor").value];
+ $("coverPreview").style.aspectRatio=size==="video"?"16/9":size==="story"?"9/16":"1/1";
+ $("coverPreview").innerHTML=`<div><h2>${esc(title)}</h2><p>${esc(sub)}</p><b>FRAGFLOW</b></div>`;
+}
+function downloadCover(){
+ const title=$("coverTitle").value||"ТВОЙ ЗАГОЛОВОК";
+ const sub=$("coverSub").value||"Короткое описание";
+ const colors=coverColors()[$("coverColor").value];
+ const size=$("coverSize").value;
+ const dims=size==="video"?[1280,720]:size==="story"?[1080,1920]:[1080,1080];
+ const [w,h]=dims;
+ const c=document.createElement("canvas");c.width=w;c.height=h;
+ const ctx=c.getContext("2d"),g=ctx.createLinearGradient(0,0,w,h);
+ g.addColorStop(0,colors[0]);g.addColorStop(1,colors[1]);
+ ctx.fillStyle=g;ctx.fillRect(0,0,w,h);ctx.textAlign="center";ctx.fillStyle="white";
+ const words=title.toUpperCase().split(/\s+/);let lines=[],line="";
+ ctx.font=`bold ${Math.round(w*.075)}px Arial`;
+ words.forEach(word=>{
+  const t=line?line+" "+word:word;
+  if(ctx.measureText(t).width>w*.84&&line){lines.push(line);line=word}
+  else line=t;
+ });
+ if(line)lines.push(line);
+ const fs=Math.round(w*.075),gap=fs*1.25;
+ let y=h*.46-(lines.length-1)*gap/2;
+ lines.forEach(t=>{ctx.fillText(t,w/2,y,w*.88);y+=gap});
+ ctx.font=`${Math.round(w*.032)}px Arial`;ctx.fillText(sub,w/2,y+fs*.7,w*.86);
+ ctx.font=`bold ${Math.round(w*.027)}px Arial`;ctx.fillText("FRAGFLOW",w/2,h*.92);
+ const a=document.createElement("a");a.download="fragflow-cover.png";
+ a.href=c.toDataURL("image/png");a.click();addXP(2);toast("Обложка готова · +2 XP");
+}
+function exportData(){
+ const blob=new Blob([JSON.stringify({profile,content:items,exportedAt:new Date().toISOString()},null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="fragflow-backup.json";a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+ toast("Резервная копия подготовлена");
+}
+function notificationsList(){
+ const today=dateKey(new Date()),out=[];
+ plans().forEach(x=>{
+  const d=getPlanDate(x);
+  if(d&&d>=today&&getPlanStatus(x)!=="Опубликовано")
+   out.push({id:String(x.id),title:x.title,date:d,status:getPlanStatus(x)});
+ });
+ tasks().forEach(x=>out.push({id:String(x.id),title:x.title,date:"Задача",status:"Задача"}));
+ return out.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+}
+
+function renderProLocked(){
+ page.innerHTML=`
+ <div class="card hero">
+  <span class="tag pro-label">FRAGFLOW PRO</span>
+  <h2>🔒 Эта функция доступна по подписке</h2>
+  <p class="muted">Открой расширенные инструменты FRAGFLOW.</p>
+  <div class="actions">
+   <button class="btn" data-go="pro">Посмотреть PRO</button>
+   <button class="btn secondary" data-go="profile">Активировать промокод</button>
+  </div>
+ </div>
+ <div class="grid" style="margin-top:15px">
+  <div class="card"><h2>🎬 Auto Edit Studio</h2><p class="muted">Монтажный план по твоим материалам.</p></div>
+  <div class="card"><h2>✧ PRO Prompt Assistant</h2><p class="muted">Подготовка подробных промтов.</p></div>
+  <div class="card"><h2>📊 PRO Аналитика</h2><p class="muted">Расширенная статистика проектов.</p></div>
+  <div class="card"><h2>♧ Команда</h2><p class="muted">Дополнительные инструменты работы.</p></div>
+ </div>`;
+}
+
+/* AUTO EDIT STUDIO */
+function renderAutoEdit(){
+ page.innerHTML=`
+ <div class="card hero">
+  <span class="tag pro-label">FRAGFLOW PRO STUDIO</span>
+  <h2>🎬 AI Auto Edit Studio</h2>
+  <p class="muted">Создай монтажный план для игрового ролика, клипа или короткого видео.</p>
+  <div class="badge-row"><span class="tag">Монтажный план</span><span class="tag">PRO Prompt</span><span class="tag">Экспорт JSON</span></div>
+ </div>
+
+ <div class="grid" style="margin-top:15px">
+  <div class="card">
+   <h2>1. Материалы</h2>
+   <label>Добавь видео или изображения</label>
+   <input id="editFiles" type="file" accept="video/*,image/*" multiple style="display:none">
+   <div class="actions"><button class="btn secondary" type="button" id="chooseEditVideo">🎞 Добавить видео</button><button class="btn secondary" type="button" id="chooseEditPhoto">🖼 Добавить фото</button></div>
+   <div id="editFileList" class="file-list" style="margin-top:10px">Файлы ещё не выбраны. Добавь видео или фото.</div><div id="editFilePreviews" class="file-preview-grid"></div>
+   <label>Опиши желаемый ролик</label>
+   <textarea id="editBrief" maxlength="1200" placeholder="Например: динамичная нарезка лучших моментов PUBG Mobile, быстрые переходы и сильный финал."></textarea>
+   <label>Стиль монтажа</label>
+   <select id="editStyle">
+    <option>Динамичный игровой</option>
+    <option>Кинематографичный</option>
+    <option>Спокойный и атмосферный</option>
+    <option>Короткий TikTok / Shorts</option>
+    <option>История с развитием</option>
+   </select>
+   <label>Желаемая длительность</label>
+   <select id="editDuration">
+    <option value="15">15 секунд</option>
+    <option value="30">30 секунд</option>
+    <option value="45">45 секунд</option>
+    <option value="60">60 секунд</option>
+    <option value="90">90 секунд</option>
+   </select>
+   <label>Формат видео</label>
+   <select id="editFormat">
+    <option value="9:16">Вертикальный 9:16</option>
+    <option value="16:9">Горизонтальный 16:9</option>
+    <option value="1:1">Квадратный 1:1</option>
+   </select>
+   <button class="btn full" id="generateEditPlan">✨ Создать монтажный план</button>
+  </div>
+
+  <div class="card">
+   <h2>2. PRO Prompt Assistant</h2>
+   <label>Тема ролика</label>
+   <input id="promptTopic" placeholder="Например: лучший момент матча">
+   <label>Цель</label>
+   <select id="promptGoal">
+    <option>Удержать внимание зрителя</option>
+    <option>Рассказать историю</option>
+    <option>Показать игровой навык</option>
+    <option>Создать атмосферный клип</option>
+    <option>Объяснить полезный приём</option>
+   </select>
+   <label>Настроение</label>
+   <select id="promptMood">
+    <option>Энергичное</option>
+    <option>Эпичное</option>
+    <option>Атмосферное</option>
+    <option>Напряжённое</option>
+    <option>Юмористическое</option>
+   </select>
+   <label>Платформа</label>
+   <select id="promptPlatform">
+    <option>TikTok</option><option>YouTube Shorts</option>
+    <option>YouTube</option><option>Instagram Reels</option>
+   </select>
+   <button class="btn full" id="createEditPrompt">✧ Создать PRO-промт</button>
+   <div id="promptResult"></div>
+  </div>
+ </div>
+
+ <div class="card" style="margin-top:15px">
+  <h2>3. Результат монтажа</h2>
+  <div id="editPlanResult"><p class="muted">Сначала добавь материалы и создай монтажный план.</p></div>
+ </div>
+ <div class="card" style="margin-top:15px">
+  <span class="tag pro-label">VIDEO STUDIO 3.5</span>
+  <h2 style="margin-top:12px">🎬 Создание готового видео</h2>
+  <p class="muted">Собери выбранные видеоклипы прямо в браузере. Если MP4-движок недоступен на GitHub Pages, используем совместимый экспорт WebM.</p>
+  <div class="notice">Экспорт поддерживает короткие видеоклипы без музыки и переходов. В режиме совместимости файл сохраняется в WebM. Фото пока используются только как материалы проекта.</div>
+  <button class="btn full" id="renderMP4" style="background:#16A36A">🎬 Создать видео</button>
+  <div id="videoRenderResult"></div>
+ </div>`;
+
+ const picker=$("editFiles");
+ $("chooseEditVideo").onclick=()=>{picker.value="";picker.accept="video/*";picker.click()};
+ $("chooseEditPhoto").onclick=()=>{picker.value="";picker.accept="image/*";picker.click()};
+ picker.onchange=()=>{
+  const incoming=[...picker.files];
+  for(const file of incoming){
+   if(!editSelectedFiles.some(x=>x.name===file.name&&x.size===file.size&&x.lastModified===file.lastModified))editSelectedFiles.push(file);
+  }
+  const transfer=new DataTransfer();editSelectedFiles.forEach(f=>transfer.items.add(f));picker.files=transfer.files;
+  renderEditFileList();
+ };
+ $("generateEditPlan").onclick=generateEditPlan;
+ $("createEditPrompt").onclick=createEditPrompt;
+ $("renderMP4").onclick=renderVideoMP4;
+}
+
+
+function renderEditFileList(){
+ const list=$("editFileList"),previews=$("editFilePreviews");if(!list||!previews)return;
+ editPreviewUrls.forEach(url=>URL.revokeObjectURL(url));editPreviewUrls=[];
+ list.innerHTML=editSelectedFiles.length?`<b>Выбрано файлов: ${editSelectedFiles.length}</b> · ${(editSelectedFiles.reduce((n,f)=>n+f.size,0)/1024/1024).toFixed(1)} MB`:"Файлы ещё не выбраны.";
+ previews.innerHTML=editSelectedFiles.map((f,i)=>{
+  const url=URL.createObjectURL(f);editPreviewUrls.push(url);
+  const media=f.type.startsWith("image/")?`<img src="${url}" alt="Предпросмотр">`:f.type.startsWith("video/")?`<video src="${url}" muted playsinline></video>`:`<div class="tile">📄</div>`;
+  return `<div class="file-preview">${media}<small>${esc(f.name)}<br>${(f.size/1024/1024).toFixed(1)} MB</small><button class="btn danger" type="button" data-remove-edit-file="${i}">Удалить</button></div>`;
+ }).join("");
+ const transfer=new DataTransfer();editSelectedFiles.forEach(f=>transfer.items.add(f));const picker=$("editFiles");if(picker)picker.files=transfer.files;
+}
+
+async function loadVideoEngine(){
+ if(typeof SharedArrayBuffer==="undefined"){
+  throw new Error("SAB_UNAVAILABLE: На GitHub Pages браузер не предоставляет SharedArrayBuffer. Будет использован совместимый экспорт WebM.");
+ }
+ if(ffmpegInstance)return ffmpegInstance;
+ if(ffmpegLoading)return ffmpegLoading;
+ ffmpegLoading=(async()=>{
+  if(!window.FFmpeg||!window.FFmpeg.createFFmpeg){
+   throw new Error("Видеодвижок не загрузился. Обнови страницу и проверь интернет.");
+  }
+  const engine=window.FFmpeg.createFFmpeg({
+   log:false,
+   corePath:"https://unpkg.com/@ffmpeg/core@0.11.0/dist/ffmpeg-core.js",
+   progress:({ratio})=>{
+    const bar=$("videoProgress");
+    if(bar){
+     const pct=Math.max(0,Math.min(100,Math.round((ratio||0)*100)));
+     bar.style.width=pct+"%";
+    }
+   }
+  });
+  await engine.load();
+  ffmpegInstance=engine;
+  return engine;
+ })();
+ try{return await ffmpegLoading}
+ finally{ffmpegLoading=null}
+}
+
+function ffmpegRemove(engine,name){
+ try{engine.FS("unlink",name)}catch(e){}
+}
+
+async function renderVideoWebM(files,duration,width,height,result,button){
+ if(!window.MediaRecorder)throw new Error("Этот браузер не поддерживает резервный экспорт видео. Попробуй обновлённый Chrome.");
+ const canvas=document.createElement("canvas");
+ canvas.width=width;canvas.height=height;
+ const ctx=canvas.getContext("2d");
+ if(!ctx||!canvas.captureStream)throw new Error("Браузер не поддерживает захват видео с холста.");
+ const stream=canvas.captureStream(30);
+ const mimeCandidates=["video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"];
+ const mimeType=mimeCandidates.find(t=>MediaRecorder.isTypeSupported(t))||"";
+ let recorder;
+ try{recorder=new MediaRecorder(stream,mimeType?{mimeType}:undefined)}catch(e){stream.getTracks().forEach(t=>t.stop());throw new Error("Не удалось запустить резервный видеорекордер: "+e.message)}
+ const chunks=[];
+ const stopped=new Promise((resolve,reject)=>{
+  recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  recorder.onerror=()=>reject(new Error("Ошибка записи WebM"));
+  recorder.onstop=()=>resolve(new Blob(chunks,{type:recorder.mimeType||"video/webm"}));
+ });
+ const video=document.createElement("video");
+ video.muted=true;video.playsInline=true;video.preload="auto";
+ let raf=0,draw=true;
+ const drawFrame=()=>{
+  if(!draw)return;
+  if(video.readyState>=2){
+   const vw=video.videoWidth||width,vh=video.videoHeight||height;
+   const scale=Math.max(width/vw,height/vh),sw=width/scale,sh=height/scale;
+   ctx.fillStyle="#000";ctx.fillRect(0,0,width,height);
+   ctx.drawImage(video,(vw-sw)/2,(vh-sh)/2,sw,sh,0,0,width,height);
+  }
+  raf=requestAnimationFrame(drawFrame);
+ };
+ recorder.start(250);drawFrame();
+ try{
+  const perClip=Math.max(1,duration/files.length);
+  for(let i=0;i<files.length;i++){
+   result.innerHTML=`<div class="notice">Резервный экспорт WebM: клип ${i+1} из ${files.length}...</div>`;
+   const url=URL.createObjectURL(files[i]);
+   video.src=url;
+   await new Promise((resolve,reject)=>{
+    video.onloadedmetadata=()=>resolve();
+    video.onerror=()=>reject(new Error("Не удалось прочитать клип: "+files[i].name));
+    video.load();
+   });
+   const playPromise=video.play();
+   if(playPromise&&playPromise.then)await playPromise;
+   await new Promise(resolve=>{
+    const limit=Math.min(perClip,Number.isFinite(video.duration)?video.duration:perClip);
+    const started=performance.now();
+    const tick=()=>{
+     if(video.ended||video.paused||((performance.now()-started)/1000)>=limit){video.pause();resolve();return}
+     requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+   });
+   video.pause();video.removeAttribute("src");video.load();URL.revokeObjectURL(url);
+  }
+  draw=false;cancelAnimationFrame(raf);recorder.stop();
+  const blob=await stopped;
+  if(!blob.size)throw new Error("Получился пустой файл. Попробуй другой короткий клип.");
+  if(videoOutputUrl)URL.revokeObjectURL(videoOutputUrl);
+  videoOutputUrl=URL.createObjectURL(blob);
+  result.innerHTML=`<div class="notice success"><b>Видео создано в совместимом формате WebM</b><p>Размер: ${(blob.size/1024/1024).toFixed(1)} MB</p><p>Примечание: резервный режим не добавляет звук.</p></div><video controls playsinline style="width:100%;max-height:450px;border-radius:14px;background:#111"><source src="${videoOutputUrl}" type="video/webm"></video><button class="btn full" id="downloadFinalVideo">⬇ Скачать готовое видео</button>`;
+  $("downloadFinalVideo").onclick=()=>{const a=document.createElement("a");a.href=videoOutputUrl;a.download="FRAGFLOW-video.webm";document.body.appendChild(a);a.click();a.remove()};
+  addXP(10);toast("WebM создано · +10 XP");
+ }catch(e){
+  draw=false;cancelAnimationFrame(raf);
+  if(recorder.state!=="inactive")recorder.stop();
+  await stopped.catch(()=>{});
+  throw e;
+ }finally{stream.getTracks().forEach(t=>t.stop());video.pause();video.removeAttribute("src");}
+}
+
+async function renderVideoMP4(){
+ if(!isPro())return toast("Нужна подписка PRO");
+ const files=[...($("editFiles")?.files||[])].filter(f=>f.type.startsWith("video/"));
+ if(!files.length)return toast("Добавь хотя бы одно видео");
+ if(files.length>3)return toast("Для первой версии доступно максимум 3 видеоклипа");
+ const duration=Number($("editDuration").value)||15;
+ const format=$("editFormat").value;
+ const sizes={"9:16":[720,1280],"16:9":[1280,720],"1:1":[720,720]};
+ const [width,height]=sizes[format]||sizes["9:16"];
+ const button=$("renderMP4"),result=$("videoRenderResult");
+ button.disabled=true;
+ button.textContent="Подготовка...";
+ result.innerHTML='<div class="notice">Загрузка видеодвижка. Не закрывай страницу...<div class="progress"><span id="videoProgress" style="width:0%"></span></div></div>';
+ let engine=null;
+ const tempNames=[];
+ try{
+  if(typeof SharedArrayBuffer==="undefined"){
+   await renderVideoWebM(files,duration,width,height,result,button);
+   return;
+  }
+  engine=await loadVideoEngine();
+  result.innerHTML='<div class="notice">Подготавливаем клипы...<div class="progress"><span id="videoProgress" style="width:0%"></span></div></div>';
+  const clipNames=[];
+  let remaining=duration;
+  const base=Math.floor(duration/files.length);
+  for(let i=0;i<files.length;i++){
+   const inputName="fragflow_input_"+i+".mp4";
+   const outputName="fragflow_clip_"+i+".mp4";
+   tempNames.push(inputName,outputName);
+   ffmpegRemove(engine,inputName);
+   ffmpegRemove(engine,outputName);
+   const clipDuration=i===files.length-1?remaining:base;
+   remaining-=clipDuration;
+   result.querySelector(".notice").firstChild.textContent="Обрабатываем клип "+(i+1)+" из "+files.length+"... ";
+   engine.FS("writeFile",inputName,await window.FFmpeg.fetchFile(files[i]));
+   await engine.run(
+    "-i",inputName,
+    "-t",String(Math.max(1,clipDuration)),
+    "-vf",`scale=${width}:${height}:force_original_aspect_ratio=increase,crop=${width}:${height},setsar=1,fps=30,format=yuv420p`,
+    "-an","-c:v","libx264","-preset","ultrafast","-crf","28","-pix_fmt","yuv420p",
+    outputName
+   );
+   ffmpegRemove(engine,inputName);
+   clipNames.push(outputName);
+  }
+  const concatName="fragflow_concat.txt",finalName="fragflow_final.mp4";
+  tempNames.push(concatName,finalName);
+  ffmpegRemove(engine,concatName);
+  ffmpegRemove(engine,finalName);
+  const concatText=clipNames.map(name=>"file '"+name+"'").join("\n");
+  engine.FS("writeFile",concatName,new TextEncoder().encode(concatText));
+  result.innerHTML='<div class="notice">Объединяем клипы и создаём MP4...<div class="progress"><span id="videoProgress" style="width:0%"></span></div></div>';
+  await engine.run(
+   "-f","concat","-safe","0","-i",concatName,
+   "-c:v","libx264","-preset","ultrafast","-crf","28",
+   "-pix_fmt","yuv420p","-movflags","+faststart",finalName
+  );
+  const data=engine.FS("readFile",finalName);
+  const blob=new Blob([data],{type:"video/mp4"});
+  if(!blob.size)throw new Error("Получился пустой видеофайл. Попробуй другой клип.");
+  if(videoOutputUrl)URL.revokeObjectURL(videoOutputUrl);
+  videoOutputUrl=URL.createObjectURL(blob);
+  result.innerHTML=`
+   <div class="notice success">
+    <b>🎬 Видео создано!</b>
+    <p>MP4 · ${format} · ${width}×${height}</p>
+    <p>Размер: ${(blob.size/1024/1024).toFixed(1)} MB</p>
+   </div>
+   <video controls playsinline style="width:100%;max-height:450px;border-radius:14px;background:#111">
+    <source src="${videoOutputUrl}" type="video/mp4">
+   </video>
+   <button class="btn full" id="downloadFinalVideo">⬇ Скачать готовое видео</button>`;
+  $("downloadFinalVideo").onclick=()=>{
+   const a=document.createElement("a");
+   a.href=videoOutputUrl;
+   a.download="FRAGFLOW-video.mp4";
+   document.body.appendChild(a);
+   a.click();
+   a.remove();
+  };
+  addXP(10);
+  toast("MP4 создано · +10 XP");
+ }catch(error){
+  console.error("FRAGFLOW MP4:",error);
+  result.innerHTML=`<div class="notice error"><b>Не удалось создать MP4</b><p>${esc(error.message||"Ошибка обработки")}</p><p>Попробуй один короткий клип меньшего размера. Если ошибка повторяется, обнови Chrome и попробуй ещё раз.</p></div>`;
+ }finally{
+  if(engine)tempNames.forEach(name=>ffmpegRemove(engine,name));
+  button.disabled=false;
+  button.textContent="🎬 Создать видео";
+ }
+}
+
+function generateEditPlan(){
+ if(!isPro())return toast("Нужна подписка PRO");
+ const files=[...$("editFiles").files];
+ const brief=$("editBrief").value.trim();
+ const style=$("editStyle").value;
+ const duration=Number($("editDuration").value);
+ const format=$("editFormat").value;
+
+ if(!files.length)return toast("Сначала добавь материалы");
+ if(!brief)return toast("Опиши желаемый монтаж");
+
+ const seconds=Math.max(1,Math.floor(duration/files.length));
+ let remaining=duration;
+
+ const clips=files.map((file,index)=>{
+  const time=index===files.length-1?remaining:seconds;
+  remaining-=time;
+  return {
+   number:index+1,
+   name:file.name,
+   type:file.type.startsWith("video")?"Видео":"Изображение",
+   duration:time,
+   transition:index===0?"Начало":"Плавный переход",
+   effect:style==="Динамичный игровой"?"Быстрая смена кадров":"По стилю ролика"
+  };
+ });
+
+ lastEditPlan={
+  title:"Монтажный план FRAGFLOW",
+  brief,style,duration,format,clips,
+  createdAt:new Date().toISOString()
+ };
+
+ $("editPlanResult").innerHTML=`
+ <div class="notice success">
+  <b>Монтажный план создан</b>
+  <p>Стиль: ${esc(style)} · Длительность: ${duration} сек. · Формат: ${esc(format)}</p>
+  <p>${esc(brief)}</p>
+ </div>
+ ${clips.map(c=>`
+  <div class="item">
+   <b>Кадр ${c.number}: ${esc(c.name)}</b>
+   <p>${c.type} · ${c.duration} сек. · ${esc(c.transition)}</p>
+   <span class="tag">${esc(c.effect)}</span>
+  </div>`).join("")}
+ <div class="actions">
+  <button class="btn" id="saveEditPlan">Сохранить в проекты</button>
+  <button class="btn secondary" id="exportEditPlan">Экспорт JSON</button>
+ </div>`;
+
+ $("saveEditPlan").onclick=async()=>{
+  try{
+   await saveItem("project","Auto Edit — "+new Date().toLocaleDateString("ru-RU"),JSON.stringify(lastEditPlan,null,2));
+  }catch(e){toast("Ошибка: "+e.message)}
+ };
+ $("exportEditPlan").onclick=()=>{
+  const blob=new Blob([JSON.stringify(lastEditPlan,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download="fragflow-edit-plan.json";a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  toast("План подготовлен к экспорту");
+ };
+}
+
+function createEditPrompt(){
+ if(!isPro())return toast("Нужна подписка PRO");
+ const topic=$("promptTopic").value.trim();
+ if(!topic)return toast("Укажи тему ролика");
+ const goal=$("promptGoal").value;
+ const mood=$("promptMood").value;
+ const platform=$("promptPlatform").value;
+ const files=[...($("editFiles")?.files||[])];
+ const materialText=files.length?files.map(f=>f.name).join(", "):"Материалы будут добавлены отдельно";
+
+ const prompt=`Создай подробный план монтажа короткого видеоролика.
+
+ТЕМА: ${topic}
+ПЛАТФОРМА: ${platform}
+ЦЕЛЬ: ${goal}
+НАСТРОЕНИЕ: ${mood}
+МАТЕРИАЛЫ: ${materialText}
+
+ТРЕБОВАНИЯ:
+1. Начни с сильного визуального момента.
+2. Сделай понятную структуру вступления, основной части и финала.
+3. Предложи последовательность кадров.
+4. Укажи примерную длительность каждого фрагмента.
+5. Предложи подходящие переходы и визуальные эффекты.
+6. Укажи места для текста на экране.
+7. Предложи подходящий музыкальный ритм без использования чужих защищённых материалов.
+8. Подготовь короткий финальный призыв к зрителю.
+9. Учитывай вертикальный формат, если видео предназначено для коротких роликов.
+
+Ответ оформи как понятный монтажный сценарий с таймкодами.`;
+
+ $("promptResult").innerHTML=`
+ <div class="notice success">
+  <b>PRO-промт готов</b>
+  <p style="white-space:pre-wrap">${esc(prompt)}</p>
+  <div class="actions">
+   <button class="btn secondary" id="copyEditPrompt">Копировать</button>
+   <button class="btn" id="saveEditPrompt">Сохранить</button>
+  </div>
+ </div>`;
+
+ $("copyEditPrompt").onclick=()=>copyText(prompt);
+ $("saveEditPrompt").onclick=async()=>{
+  try{await saveItem("idea","FRAGFLOW PRO Prompt",prompt)}
+  catch(e){toast("Ошибка: "+e.message)}
+ };
+}
+
+function renderPage(){
+ if(!user)return;
+
+ /* Единая проверка доступа ко всем PRO-страницам */
+ if(proPages.includes(currentPage)&&!isPro()){
+  renderProLocked();
+  return;
+ }
+
+ const count=items.length;
+ const ideaList=ideas(),planList=plans(),projectList=projects(),taskList=tasks();
+
+ if(currentPage==="home"){
+  const done=planList.filter(x=>["Готово","Опубликовано"].includes(getPlanStatus(x))).length;
+  page.innerHTML=`
+  <div class="card hero"><span class="tag">CREATOR WORKSPACE · 6.2</span>
+   <h2>Привет, ${esc(profile?.display_name||"создатель")}! 👋</h2>
+   <p class="muted">Твоя студия контента: идеи, проекты, обложки и планирование в одном месте.</p>
+   <div class="actions"><button class="btn" data-go="assistant">✧ AI-помощник</button>
+   <button class="btn secondary" data-go="projects">＋ Новый проект</button>
+   <button class="btn secondary" data-go="autoedit">🎬 Auto Edit PRO</button></div>
+   <button class="btn secondary" data-go="gaming">🎮 Gaming Creator</button>
+   <button class="btn secondary" data-go="wallet">💎 Кошелёк</button>
+   <button class="btn secondary" data-go="community">🌐 Сообщество</button></div>
+  </div>
+  <div class="grid3" style="margin-top:15px">
+   <div class="card"><div class="stat">${count}</div><div class="stat-label">Материалов</div></div>
+   <div class="card"><div class="stat">${ideaList.length}</div><div class="stat-label">Идей</div></div>
+   <div class="card"><div class="stat">${planList.length}</div><div class="stat-label">Публикаций</div></div>
+  </div>
+  <div class="grid" style="margin-top:15px">
+   <div class="card"><h2>Быстрый запуск</h2>
+    <div class="item"><strong>✦ Генератор идей</strong><p>Найди тему для следующего ролика</p><button class="btn secondary" data-go="ideas">Открыть</button></div>
+    <div class="item"><strong>▧ Конструктор обложек</strong><p>Создай обложку для публикации</p><button class="btn secondary" data-go="covers">Открыть</button></div>
+    <div class="item"><strong>▦ Контент-план</strong><p>Запланируй публикации</p><button class="btn secondary" data-go="planner">Открыть</button></div>
+   </div>
+   <div class="card"><h2>Твой уровень</h2><div class="stat">${totalXP()} XP</div>
+    <p class="muted">Очки активности</p><div class="progress"><span style="width:${totalXP()%100}%"></span></div>
+    <p class="muted">До следующего уровня: ${100-totalXP()%100} XP</p>
+    <button class="btn secondary" data-go="achievements">Достижения</button>
+   </div>
+  </div>
+  <div class="card" style="margin-top:15px"><h2>Последние материалы</h2>${renderItems(items.slice(0,3))}</div>`;
+ }
+
+ if(currentPage==="assistant"){
+  page.innerHTML=`
+  <div class="card"><span class="tag">CREATOR AI LAB</span>
+   <h2 style="margin-top:12px">✧ AI Creator Assistant</h2>
+   <p class="muted">Подготовь основу идеи, хук, сценарий и призыв к действию.</p>
+   <label>Тема или задача</label>
+   <textarea id="aiTopic" placeholder="Например: динамичный ролик с лучшими моментами PUBG Mobile"></textarea>
+   <label>Тип результата</label>
+   <select id="aiMode">
+    <option value="video">Сценарий видео</option><option value="hooks">10 вариантов хука</option>
+    <option value="description">Описание публикации</option><option value="titles">Заголовки</option>
+    <option value="plan">План ролика</option>
+   </select>
+   <button class="btn full" id="runAI">Создать результат</button><div id="aiResult"></div>
+  </div>
+  <div class="notice">Работает встроенный генератор шаблонов. Настоящая AI-модель пока не подключена.</div>`;
+  $("runAI").onclick=runAssistant;
+ }
+
+ if(currentPage==="autoedit")renderAutoEdit();
+
+ if(currentPage==="ideas"){
+  page.innerHTML=`
+  <div class="card"><h2>✦ Генератор контента</h2>
+   <label>Платформа</label><select id="ideaPlatform">
+    <option>TikTok</option><option>YouTube</option><option>YouTube Shorts</option>
+    <option>Instagram Reels</option><option>Telegram</option>
+   </select>
+   <label>Тема публикации</label><input id="ideaTopic" maxlength="120" placeholder="Например: лучшие игровые моменты">
+   <label>Формат</label><select id="ideaType">
+    <option value="video">Короткое видео</option><option value="story">История</option>
+    <option value="list">Полезный список</option><option value="review">Обзор</option>
+    <option value="challenge">Эксперимент</option>
+   </select>
+   <button class="btn full" id="generateIdea">Создать идею</button><div id="ideaResult"></div>
+  </div>`;
+  $("generateIdea").onclick=generateIdea;
+ }
+
+ if(currentPage==="planner"){
+  page.innerHTML=`
+  <div class="card"><h2>＋ Новая публикация</h2>
+   <input id="planTitle" maxlength="120" placeholder="Название публикации">
+   <label>Дата</label><input id="planDate" type="date">
+   <label>Платформа</label><select id="planPlatform">
+    <option>TikTok</option><option>YouTube</option><option>YouTube Shorts</option>
+    <option>Instagram</option><option>Telegram</option><option>Другое</option>
+   </select>
+   <label>Статус</label><select id="planStatus">
+    <option>Идея</option><option>В работе</option><option>Готово</option><option>Опубликовано</option>
+   </select>
+   <textarea id="planBody" placeholder="Описание, заметки, хештеги..."></textarea>
+   <button class="btn" id="savePlan">Сохранить в облако</button>
+  </div>
+  <div class="card" style="margin-top:15px">
+   <div class="month-head"><button class="btn secondary" id="prevMonth">←</button>
+   <h2 id="monthLabel" style="margin:0"></h2><button class="btn secondary" id="nextMonth">→</button></div>
+   <div id="calendar"></div>
+  </div>
+  <div class="card" style="margin-top:15px"><h2>Все публикации</h2>${renderItems(planList)}</div>`;
+  $("savePlan").onclick=savePlan;
+  $("prevMonth").onclick=()=>{calendarDate.setMonth(calendarDate.getMonth()-1);renderCalendar()};
+  $("nextMonth").onclick=()=>{calendarDate.setMonth(calendarDate.getMonth()+1);renderCalendar()};
+  renderCalendar();
+ }
+
+ if(currentPage==="library"){
+  page.innerHTML=`
+  <div class="card"><h2>▤ Библиотека</h2>
+   <div class="toolbar"><input id="librarySearch" placeholder="Поиск по названию и описанию...">
+   <select id="libraryFilter">
+    <option value="all">Все материалы</option><option value="idea">Идеи</option>
+    <option value="plan">Планы</option><option value="project">Проекты</option><option value="task">Задачи</option>
+   </select></div>
+   <div id="libraryResults">${renderItems(items)}</div>
+  </div>`;
+  $("librarySearch").oninput=filterLibrary;
+  $("libraryFilter").onchange=filterLibrary;
+ }
+
+ if(currentPage==="covers"){
+  page.innerHTML=`
+  <div class="grid"><div class="card"><h2>▧ Конструктор обложек</h2>
+   <label>Заголовок</label><input id="coverTitle" maxlength="70" placeholder="ТВОЙ ЗАГОЛОВОК">
+   <label>Подзаголовок</label><input id="coverSub" maxlength="100" placeholder="Короткое описание">
+   <label>Цвет оформления</label><select id="coverColor">
+    <option value="blue">Голубой</option><option value="dark">Тёмно-синий</option>
+    <option value="purple">Фиолетовый</option><option value="mint">Мятный</option><option value="sunset">Закат</option>
+   </select>
+   <label>Размер</label><select id="coverSize">
+    <option value="square">Квадрат 1080×1080</option>
+    <option value="video">Видео 1280×720</option><option value="story">История 1080×1920</option>
+   </select>
+   <button class="btn full" id="downloadCover">Скачать PNG</button>
+  </div>
+  <div class="card"><h2>Предпросмотр</h2><div class="cover" id="coverPreview">
+   <div><h2>ТВОЙ ЗАГОЛОВОК</h2><p>Короткое описание</p><b>FRAGFLOW</b></div>
+  </div><p class="muted">Изменения отображаются автоматически.</p></div></div>`;
+  ["coverTitle","coverSub","coverColor","coverSize"].forEach(id=>$(id).oninput=updateCover);
+  $("downloadCover").onclick=downloadCover;
+ }
+
+ if(currentPage==="projects"){
+  page.innerHTML=`
+  <div class="card"><h2>◫ Создать проект</h2>
+   <input id="projectTitle" maxlength="100" placeholder="Например: TikTok PUBG">
+   <textarea id="projectBody" placeholder="Опиши направление, цель и идею проекта..."></textarea>
+   <button class="btn" id="createProject">Создать проект</button>
+  </div>
+  <div class="card" style="margin-top:15px"><h2>Мои проекты</h2>${renderItems(projectList)}</div>
+  <div class="card" style="margin-top:15px"><h2>＋ Новая задача</h2>
+   <input id="taskTitle" placeholder="Название задачи">
+   <select id="taskProject"><option value="">Без проекта</option>
+    ${projectList.map(x=>`<option value="${esc(x.title)}">${esc(x.title)}</option>`).join("")}
+   </select>
+   <button class="btn secondary" id="createTask">Добавить задачу</button>
+   <h3 style="margin-top:18px">Задачи</h3>${renderItems(taskList)}
+  </div>`;
+  $("createProject").onclick=async()=>{
+   try{await saveItem("project",$("projectTitle").value,$("projectBody").value)}
+   catch(e){toast(e.message)}
+  };
+  $("createTask").onclick=async()=>{
+   try{await saveItem("task",$("taskTitle").value,"Проект: "+($("taskProject").value||"Не указан")+"\nСтатус: В работе")}
+   catch(e){toast(e.message)}
+  };
+ }
+
+ if(currentPage==="storage"){
+  page.innerHTML=`
+  <div class="card"><h2>☁ Хранилище и резервные копии</h2>
+   <div class="grid3">
+    <div class="tile"><div class="big">☁</div><b>${items.length}</b><p class="muted">Материалов</p></div>
+    <div class="tile"><div class="big">📦</div><b>${(new Blob([JSON.stringify(items)]).size/1024).toFixed(1)} KB</b><p class="muted">Размер данных</p></div>
+    <div class="tile"><div class="big">🔐</div><b>Supabase</b><p class="muted">Облачная база</p></div>
+   </div>
+   <p class="muted">Текстовые материалы сохраняются в Supabase. Для файлов нужно отдельно настроить Supabase Storage.</p>
+   <button class="btn" id="storageExport">Скачать резервную копию JSON</button>
+  </div>`;
+  $("storageExport").onclick=exportData;
+ }
+
+ if(currentPage==="achievements"){
+  const level=Math.floor(totalXP()/100)+1,progress=totalXP()%100;
+  const milestones=[
+   {t:"Первый шаг",d:"Создай первый материал",ok:items.length>=1},
+   {t:"Автор идей",d:"Сохрани 5 идей",ok:ideas().length>=5},
+   {t:"Планировщик",d:"Создай 10 публикаций",ok:plans().length>=10},
+   {t:"Проектный менеджер",d:"Создай 2 проекта",ok:projects().length>=2},
+   {t:"Мастер контента",d:"Набери 500 XP",ok:totalXP()>=500}
+  ];
+  page.innerHTML=`
+  <div class="card hero"><span class="tag">CREATOR LEVEL</span><h2>Уровень ${level}</h2>
+   <div class="stat">${totalXP()} XP</div><div class="progress"><span style="width:${progress}%"></span></div>
+   <p class="muted">${100-progress} XP до следующего уровня</p>
+  </div>
+  <div class="card" style="margin-top:15px"><h2>Достижения</h2>
+   ${milestones.map(a=>`<div class="item"><strong>${a.ok?"🏆":"🔒"} ${a.t}</strong>
+   <p>${a.d}</p><span class="tag">${a.ok?"Получено":"Не выполнено"}</span></div>`).join("")}
+  </div>
+  <div class="notice">Локальные очки хранятся на устройстве. Бонусные XP от промокодов сохраняются в профиле Supabase.</div>`;
+ }
+
+ if(currentPage==="notifications"){
+  const list=notificationsList();
+  page.innerHTML=`
+  <div class="card"><h2>♧ Центр уведомлений</h2>
+   ${list.length?list.map(n=>`<div class="item"><strong>${esc(n.title)}</strong><p>${esc(n.date)} · ${esc(n.status)}</p></div>`).join(""):'<p class="muted">Пока нет предстоящих публикаций и задач.</p>'}
+   <button class="btn secondary" id="goPlanner">Открыть контент-план</button>
+  </div>
+  <div class="notice">Это внутренние уведомления сайта. Push-уведомления пока не подключены.</div>`;
+  $("goPlanner").onclick=()=>setPage("planner");
+ }
+
+ if(currentPage==="analytics"){
+  const done=planList.filter(x=>["Готово","Опубликовано"].includes(getPlanStatus(x))).length;
+  const published=planList.filter(x=>getPlanStatus(x)==="Опубликовано").length;
+  const by={};
+  planList.forEach(x=>{const p=getPlanPlatform(x)||"Не указано";by[p]=(by[p]||0)+1});
+  page.innerHTML=`
+  <div class="card hero"><span class="tag pro-label">PRO ANALYTICS</span>
+   <h2>Расширенная аналитика FRAGFLOW</h2>
+   <p class="muted">Сводка твоей активности и состояния контента.</p>
+  </div>
+  <div class="grid3" style="margin-top:15px">
+   <div class="card"><div class="stat">${count}</div><div class="stat-label">Всего материалов</div></div>
+   <div class="card"><div class="stat">${ideaList.length}</div><div class="stat-label">Идеи</div></div>
+   <div class="card"><div class="stat">${planList.length}</div><div class="stat-label">Публикации</div></div>
+   <div class="card"><div class="stat">${projectList.length}</div><div class="stat-label">Проекты</div></div>
+   <div class="card"><div class="stat">${taskList.length}</div><div class="stat-label">Задачи</div></div>
+   <div class="card"><div class="stat">${totalXP()}</div><div class="stat-label">XP</div></div>
+  </div>
+  <div class="grid" style="margin-top:15px">
+   <div class="card"><h2>Статус контента</h2><div class="stat">${done}/${planList.length}</div>
+    <p class="muted">Готово или опубликовано</p>
+    <div class="progress"><span style="width:${planList.length?done/planList.length*100:0}%"></span></div>
+    <p class="muted">Опубликовано: ${published}</p>
+   </div>
+   <div class="card"><h2>Платформы</h2>
+    ${Object.keys(by).length?Object.entries(by).map(([p,n])=>`<div class="item"><b>${esc(p)}</b><p>${n} публикаций</p></div>`).join(""):'<p class="muted">Пока нет данных.</p>'}
+   </div>
+  </div>
+  <div class="notice">Это внутренняя статистика FRAGFLOW. Статистика социальных сетей напрямую не подключена.</div>`;
+ }
+
+ if(currentPage==="team"){
+  page.innerHTML=`
+  <div class="card hero"><span class="tag pro-label">TEAM WORKSPACE · PRO</span>
+   <h2>Командный режим</h2><p class="muted">Подготовка к совместной работе над проектами.</p>
+   <button class="btn" id="teamInfo">Посмотреть возможности</button>
+  </div>
+  <div class="grid" style="margin-top:15px">
+   <div class="card"><h2>👤 Владелец</h2><p class="muted">Ты управляешь своими материалами и проектами.</p></div>
+   <div class="card"><h2>🤝 Участники</h2><p class="muted">Приглашения и совместное редактирование пока не активны.</p></div>
+  </div>
+  <div class="notice">Командные приглашения и совместное редактирование ещё не подключены. Не отправляй никому ключи Supabase.</div>`;
+  $("teamInfo").onclick=()=>toast("Командный режим пока не подключён");
+ }
+
+ if(currentPage==="pro"){
+  const active=isPro();
+  page.innerHTML=`
+  <div class="card hero"><span class="tag pro-label">FRAGFLOW PRO</span>
+   <h2>Больше возможностей для автора</h2><div class="stat">PRO</div>
+   <p class="muted">${active?(profile?.role==="admin"?"Полный доступ администратора":"Доступ активен до "+new Date(profile.pro_until).toLocaleDateString("ru-RU")):"PRO-доступ пока не активен"}</p>
+  </div>
+  <div class="grid" style="margin-top:15px">
+   <div class="card"><h2>🎬 Auto Edit Studio</h2><p class="muted">Создание монтажных планов по материалам.</p><button class="btn secondary" data-go="autoedit">Открыть</button></div>
+   <div class="card"><h2>✧ PRO Prompt Assistant</h2><p class="muted">Подробные промты для видеороликов.</p><button class="btn secondary" data-go="autoedit">Открыть</button></div>
+   <div class="card"><h2>📊 PRO Аналитика</h2><p class="muted">Расширенная статистика проектов.</p><button class="btn secondary" data-go="analytics">Открыть</button></div>
+   <div class="card"><h2>♧ Команда</h2><p class="muted">Дополнительные инструменты совместной работы.</p><button class="btn secondary" data-go="team">Открыть</button></div>
+  </div>
+  <div class="notice">PRO-дни можно получить через промокод. Платёжная система не подключена.</div>`;
+ }
+
+ if(currentPage==="profile"){
+  page.innerHTML=`
+  <div class="card"><h2>Мой профиль</h2>
+   <label>Имя</label><input id="profileName" maxlength="60" value="${esc(profile?.display_name||"")}">
+   <label>Email</label><input value="${esc(user.email||"")}" disabled>
+   <label>Роль</label><input value="${profile?.role==="admin"?"Администратор":"Пользователь"}" disabled>
+   <div class="grid3">
+    <div class="tile"><b>${totalXP()}</b><p class="muted">XP всего</p></div>
+    <div class="tile"><b>${Number(profile?.bonus_credits||0)}</b><p class="muted">Бонус-кредиты</p></div>
+    <div class="tile"><b>${isPro()?"Активен":"Нет"}</b><p class="muted">PRO</p></div>
+   </div>
+   <p class="muted">${profile?.pro_until&&isPro()?"PRO до: "+new Date(profile.pro_until).toLocaleDateString("ru-RU"):""}</p>
+   <button class="btn" id="saveProfile">Сохранить профиль</button>
+  </div>
+  <div class="card" style="margin-top:15px"><h2>🎁 Активировать промокод</h2>
+   <p class="muted">Введи код, чтобы получить награду. Каждый код можно активировать один раз.</p>
+   <input id="promoInput" maxlength="40" placeholder="Например: FRAGFLOW2026">
+   <button class="btn full" id="redeemPromo">Активировать</button><div id="promoResult"></div>
+  </div>
+  <div class="card" style="margin-top:15px"><h2>История промокодов</h2><div id="myRedemptions"><p class="muted">Загрузка...</p></div></div>
+  <div class="card" style="margin-top:15px"><h2>Мои данные</h2>
+   <p class="muted">Скачай копию своих материалов.</p><button class="btn secondary" id="exportData">Экспортировать JSON</button>
+  </div>`;
+  $("saveProfile").onclick=saveProfile;
+  $("exportData").onclick=exportData;
+  $("redeemPromo").onclick=redeemPromo;
+  loadMyRedemptions();
+  addSupportForm();
+ }
+
+
+ if(currentPage==="wallet")renderWallet();
+ if(currentPage==="gaming")renderGaming();
+ if(currentPage==="community")renderCommunity();
+ if(currentPage==="cloud")renderCloud();
+
+ if(currentPage==="admin")renderAdmin();
+}
+
+
+async function ffLoadTable(table, columns="*", limit=30){
+ const {data,error}=await sb.from(table).select(columns).limit(limit);
+ if(error) throw error;
+ return data||[];
+}
+function ffJson(value){
+ try{return esc(JSON.stringify(value,null,2));}catch(_){return esc(String(value));}
+}
+function ffCardList(rows,empty){
+ if(!rows?.length)return `<p class="muted">${empty}</p>`;
+ return rows.map(row=>`<div class="item"><strong>${esc(row.title||row.name||row.template_name||row.id||"Материал")}</strong><p>${esc(row.description||row.body||row.category||"")}</p></div>`).join("");
+}
+async function renderWallet(){
+ page.innerHTML=`<div class="grid3">
+  <div class="card"><div class="stat" id="walletBalance">—</div><div class="stat-label">Доступные кредиты</div></div>
+  <div class="card"><div class="stat" id="walletPlan">—</div><div class="stat-label">Тариф</div></div>
+  <div class="card"><div class="stat" id="walletLevel">—</div><div class="stat-label">Уровень автора</div></div>
+ </div>
+ <div class="grid" style="margin-top:15px">
+  <div class="card"><h2>🎁 Ежедневная награда</h2><p class="muted">Проверь доступность ежедневного бонуса.</p><button class="btn" id="claimDailyReward">Получить награду</button><div id="dailyRewardResult"></div></div>
+  <div class="card"><h2>💎 Кредиты</h2><p class="muted">Баланс и операции аккаунта.</p><button class="btn secondary" id="refreshWallet">Обновить баланс</button></div>
+ </div>
+ <div class="card" style="margin-top:15px"><h2>История операций</h2><div id="walletHistory" class="muted">Загрузка...</div></div>`;
+ $("refreshWallet").onclick=loadWalletData;
+ $("claimDailyReward").onclick=async()=>{
+  const btn=$("claimDailyReward");btn.disabled=true;
+  try{
+   const {data,error}=await sb.rpc("fragflow_claim_daily_reward");
+   if(error)throw error;
+   $("dailyRewardResult").innerHTML=`<div class="notice success">Запрос выполнен: ${ffJson(data)}</div>`;
+   await loadWalletData();
+  }catch(e){$("dailyRewardResult").innerHTML=`<div class="notice error">${esc(e.message)}</div>`}
+  finally{btn.disabled=false}
+ };
+ await loadWalletData();
+}
+async function loadWalletData(){
+ try{
+  const [wallet,history,level]=await Promise.all([
+   sb.rpc("fragflow_get_wallet"),
+   sb.rpc("fragflow_get_credit_history"),
+   sb.rpc("fragflow_get_level")
+  ]);
+  if(wallet.error)throw wallet.error;
+  if(history.error)throw history.error;
+  if(level.error)throw level.error;
+  const w=wallet.data;
+  const w0=Array.isArray(w)?(w[0]||{}):(w||{});
+  $("walletBalance").textContent=w0.balance??w0.credits??w0.total_credits??"—";
+  $("walletPlan").textContent=w0.plan||w0.plan_name||"FREE";
+  const l=Array.isArray(level.data)?(level.data[0]||{}):(level.data||{});
+  $("walletLevel").textContent=l.level??l.level_number??"—";
+  const h=Array.isArray(history.data)?history.data:[];
+  $("walletHistory").innerHTML=h.length?h.map(x=>`<div class="item"><strong>${esc(x.description||x.reason||x.type||"Операция")}</strong><p>${esc(x.amount??x.credits??"")} · ${esc(x.created_at||"")}</p></div>`).join(""):`<p class="muted">Операций пока нет.</p>`;
+ }catch(e){
+  $("walletBalance").textContent="—";
+  $("walletHistory").innerHTML=`<div class="notice error">Не удалось загрузить кошелёк: ${esc(e.message)}. Проверь, что SQL-части FRAGFLOW 6.0 выполнены и функции доступны.</div>`;
+ }
+}
+async function renderGaming(){
+ page.innerHTML=`<div class="card hero"><span class="tag">GAMING CREATOR</span><h2>🎮 Игровая студия</h2><p class="muted">Шаблоны для игровых клипов, хайлайтов и коротких роликов.</p></div>
+ <div class="toolbar" style="margin-top:15px"><select id="gamingCategory"><option value="">Все категории</option><option value="pubg">PUBG Mobile</option><option value="montage">Монтаж</option><option value="shorts">Shorts / TikTok</option></select><button class="btn" id="loadGaming">Загрузить шаблоны</button></div>
+ <div class="card"><div id="gamingTemplates" class="muted">Загрузка шаблонов...</div></div>
+ <div class="notice">Шаблоны загружаются из таблицы creator_templates через функцию fragflow_get_gaming_templates.</div>`;
+ $("loadGaming").onclick=loadGamingTemplates;
+ await loadGamingTemplates();
+}
+async function loadGamingTemplates(){
+ const root=$("gamingTemplates");if(!root)return;
+ root.textContent="Загрузка...";
+ try{
+  const category=$("gamingCategory")?.value||null;
+  const {data,error}=await sb.rpc("fragflow_get_gaming_templates",{p_category:category});
+  if(error)throw error;
+  const rows=Array.isArray(data)?data:(data?[data]:[]);
+  root.innerHTML=rows.length?rows.map(x=>`<div class="item"><strong>${esc(x.title||x.name||x.template_name||"Игровой шаблон")}</strong><p>${esc(x.description||x.prompt||x.category||"")}</p><span class="tag">${esc(x.category||"GAMING")}</span></div>`).join(""):"<p class='muted'>Пока нет шаблонов для этой категории.</p>";
+ }catch(e){root.innerHTML=`<div class="notice error">Ошибка загрузки шаблонов: ${esc(e.message)}</div>`}
+}
+async function renderCommunity(){
+ page.innerHTML=`<div class="card hero"><span class="tag">CREATOR COMMUNITY</span><h2>🌐 Сообщество авторов</h2><p class="muted">Публикации и открытые работы участников FRAGFLOW.</p></div>
+ <div class="card" style="margin-top:15px"><h2>Лента сообщества</h2><button class="btn secondary" id="refreshCommunity">↻ Обновить</button><div id="communityFeed" style="margin-top:12px">Загрузка...</div></div>
+ <div class="notice">В ленте показываются только публичные публикации, разрешённые серверными правилами доступа.</div>`;
+ $("refreshCommunity").onclick=loadCommunityFeed;
+ await loadCommunityFeed();
+}
+async function loadCommunityFeed(){
+ const root=$("communityFeed");if(!root)return;
+ root.textContent="Загрузка...";
+ try{
+  const {data,error}=await sb.rpc("fragflow_get_community_feed");
+  if(error)throw error;
+  const rows=Array.isArray(data)?data:(data?[data]:[]);
+  root.innerHTML=rows.length?rows.map(x=>`<div class="item"><strong>${esc(x.title||"Публикация автора")}</strong><p>${esc(x.body||x.content||"")}</p><small class="muted">❤ ${esc(x.likes_count??0)} · ${esc(x.created_at||"")}</small></div>`).join(""):"<p class='muted'>Пока нет опубликованных работ.</p>";
+ }catch(e){root.innerHTML=`<div class="notice error">Не удалось загрузить ленту: ${esc(e.message)}</div>`}
+}
+async function renderCloud(){
+ page.innerHTML=`<div class="card hero"><span class="tag">CLOUD PROJECTS</span><h2>☁ Облачные проекты</h2><p class="muted">Список проектов, сохранённых в облачной базе FRAGFLOW.</p></div>
+ <div class="card" style="margin-top:15px"><h2>Мои проекты</h2><button class="btn secondary" id="refreshCloud">↻ Обновить список</button><div id="cloudProjects" style="margin-top:12px">Загрузка...</div></div>
+ <div class="notice">Облачная база хранит данные проектов. Для хранения самих видеофайлов отдельно требуется настроить Supabase Storage.</div>`;
+ $("refreshCloud").onclick=loadCloudProjects;
+ await loadCloudProjects();
+}
+async function loadCloudProjects(){
+ const root=$("cloudProjects");if(!root)return;
+ root.textContent="Загрузка...";
+ try{
+  const rows=await ffLoadTable("creator_projects","id,title,name,created_at,updated_at",50);
+  root.innerHTML=rows.length?rows.map(x=>`<div class="item"><strong>${esc(x.title||x.name||"Проект")}</strong><p>${esc(x.updated_at||x.created_at||"")}</p><span class="tag">CLOUD PROJECT</span></div>`).join(""):"<p class='muted'>Облачных проектов пока нет.</p>";
+ }catch(e){root.innerHTML=`<div class="notice error">Ошибка загрузки проектов: ${esc(e.message)}</div>`}
+}
+
+
+function runAssistant(){
+ const topic=$("aiTopic").value.trim(),mode=$("aiMode").value;
+ if(!topic)return toast("Напиши тему");
+ let result="";
+ if(mode==="hooks")result=[
+  "Ты не поверишь, что произошло дальше…",
+  "Я не ожидал такого результата",
+  "Вот почему об этом стоит знать",
+  "Самый неожиданный момент за сегодня",
+  "Сможешь повторить этот результат?",
+  "Одна ошибка может всё изменить",
+  "Смотри до самого конца",
+  "Это изменило мой подход",
+  "Проверим, работает ли это на практике",
+  "Такого я точно не планировал"
+ ].map((x,i)=>(i+1)+". "+x).join("\n");
+ if(mode==="video")result=`ХУК: Начни с самого интересного момента по теме «${topic}».
+
+ОСНОВНАЯ ЧАСТЬ:
+1. Коротко покажи контекст.
+2. Добавь 2–3 ключевых момента.
+3. Удерживай динамику сменой кадров.
+
+ФИНАЛ: Заверши выводом или вопросом зрителю.`;
+ if(mode==="description")result=`${topic}
+
+Смотри до конца и напиши в комментариях, что думаешь!
+
+#контент #видео #творчество`;
+ if(mode==="titles")result=[
+  `Самое интересное про ${topic}`,
+  `Ты должен это увидеть: ${topic}`,
+  `Что скрывается за темой: ${topic}`,
+  `Мой опыт: ${topic}`,
+  `Проверяем ${topic}`
+ ].join("\n");
+ if(mode==="plan")result=`1. Первые 2 секунды: сильный визуальный хук.
+2. Короткое вступление: ${topic}.
+3. Основная часть: три динамичных эпизода.
+4. Финал: результат и призыв к комментарию.`;
+
+ $("aiResult").innerHTML=`
+ <div class="notice success"><b>Результат</b>
+ <p style="white-space:pre-wrap">${esc(result)}</p>
+ <button class="btn secondary" id="copyAI">Копировать</button>
+ <button class="btn" id="saveAI">Сохранить в библиотеку</button></div>`;
+ $("copyAI").onclick=()=>copyText(result);
+ $("saveAI").onclick=async()=>{
+  try{await saveItem("idea",topic,result)}catch(e){toast(e.message)}
+ };
+}
+
+function generateIdea(){
+ const topic=$("ideaTopic").value.trim();
+ if(!topic)return toast("Напиши тему");
+ const platform=$("ideaPlatform").value,type=$("ideaType").value;
+ const templates={
+  video:`Хук: начни с вопроса или неожиданного момента по теме «${topic}».
+Основная часть: раскрой тему в 2–3 коротких пунктах.
+Визуал: добавь примеры, кадры или демонстрацию.
+Финал: предложи зрителю оставить своё мнение.`,
+  story:`Начни с ситуации, связанной с темой «${topic}».
+Расскажи, что произошло, какие были сложности и к какому выводу ты пришёл.`,
+  list:`Заголовок: «3 вещи, которые стоит знать о теме: ${topic}».
+1. Первый полезный совет.
+2. Второй важный момент.
+3. Практический вывод.`,
+  review:`Представь тему «${topic}».
+Расскажи об особенностях, плюсах, ограничениях и о том, кому это может пригодиться.`,
+  challenge:`Поставь понятную цель, связанную с темой «${topic}».
+Покажи процесс, результат и вывод.`
+ };
+ const result=`Платформа: ${platform}\n\n${templates[type]}`;
+ $("ideaResult").innerHTML=`
+ <div class="notice success"><b>Твоя идея</b>
+ <p style="white-space:pre-wrap">${esc(result)}</p>
+ <button class="btn secondary" id="saveIdea">Сохранить идею</button></div>`;
+ $("saveIdea").onclick=async()=>{
+  try{await saveItem("idea",topic,result)}catch(e){toast(e.message)}
+ };
+}
+
+async function savePlan(){
+ try{
+  const title=$("planTitle").value.trim(),date=$("planDate").value;
+  const platform=$("planPlatform").value,status=$("planStatus").value;
+  const body=`Дата: ${date||"Не указана"}\nПлатформа: ${platform}\nСтатус: ${status}\n\n${$("planBody").value}`;
+  await saveItem("plan",title,body);
+ }catch(e){toast("Ошибка: "+e.message)}
+}
+async function saveProfile(){
+ const name=$("profileName").value.trim();
+ try{
+  const {error}=await sb.from("profiles").update({display_name:name}).eq("id",user.id);
+  if(error)throw error;
+  await loadProfile();toast("Профиль сохранён");setPage("profile");
+ }catch(e){toast("Ошибка: "+e.message)}
+}
+function copyText(t){
+ if(navigator.clipboard?.writeText)
+  navigator.clipboard.writeText(t).then(()=>toast("Скопировано")).catch(()=>toast("Не удалось скопировать"));
+ else toast("Копирование недоступно в этом браузере");
+}
+
+async function loadMyRedemptions(){
+ const root=$("myRedemptions");if(!root)return;
+ try{
+  const {data,error}=await sb.from("promo_redemptions")
+   .select("id,promo_id,redeemed_at").eq("user_id",user.id)
+   .order("redeemed_at",{ascending:false}).limit(50);
+  if(error)throw error;
+  if(!data?.length){root.innerHTML='<p class="muted">Ты пока не активировал промокоды.</p>';return}
+  const ids=[...new Set(data.map(x=>x.promo_id))];
+  const {data:codes}=await sb.from("promo_codes")
+   .select("id,code,reward_type,reward_value").in("id",ids);
+  const map=new Map((codes||[]).map(x=>[x.id,x]));
+  root.innerHTML=data.map(r=>{
+   const c=map.get(r.promo_id);
+   return `<div class="item"><b>${esc(c?.code||"Промокод")}</b>
+   <p>${c?rewardLabel(c.reward_type,c.reward_value):"Награда активирована"} · ${new Date(r.redeemed_at).toLocaleString("ru-RU")}</p></div>`;
+  }).join("");
+ }catch(e){
+  root.innerHTML=`<p class="muted">Не удалось загрузить историю: ${esc(e.message)}</p>`;
+ }
+}
+function rewardLabel(type,value){
+ if(type==="xp")return `+${value} XP`;
+ if(type==="bonus")return `+${value} бонус-кредитов`;
+ if(type==="pro_days")return `${value} дней PRO`;
+ return "Награда";
+}
+async function redeemPromo(){
+ const code=$("promoInput").value.trim().toUpperCase();
+ if(!code)return toast("Введи промокод");
+ const btn=$("redeemPromo");btn.disabled=true;btn.textContent="Проверяем...";
+ try{
+  const {data,error}=await sb.rpc("redeem_fragflow_promo",{p_code:code});
+  if(error)throw error;
+  if(!data?.success)throw new Error(data?.message||"Промокод не принят");
+  await loadProfile();
+  $("promoResult").innerHTML=`<div class="notice success">Промокод активирован! Награда: ${esc(rewardLabel(data.reward_type,data.reward_value))}</div>`;
+  $("promoInput").value="";
+  toast("Промокод успешно активирован");
+  await loadMyRedemptions();
+  setPage("profile");
+ }catch(e){
+  $("promoResult").innerHTML=`<div class="notice error">${esc(e.message)}</div>`;
+ }finally{
+  btn.disabled=false;btn.textContent="Активировать";
+ }
+}
+
+/* ADMIN PANEL */
+function renderAdmin(){
+ if(profile?.role!=="admin"){
+  page.innerHTML='<div class="card">Доступ запрещён.</div>';return;
+ }
+ const activePromos=promoCodes.filter(x=>x.is_active).length;
+ page.innerHTML=`
+ <div class="card hero"><span class="tag">ADMIN CONTROL CENTER</span>
+  <h2>Панель управления FRAGFLOW</h2>
+  <p class="muted">Управление аккаунтами, контентом, обращениями и промокодами.</p>
+  <button class="btn secondary" id="adminRefresh">↻ Обновить данные</button>
+ </div>
+ <div class="grid3" style="margin-top:15px">
+  <div class="card"><div class="stat">${adminUsers.length}</div><div class="stat-label">Пользователей</div></div>
+  <div class="card"><div class="stat">${adminItems.length}</div><div class="stat-label">Материалов</div></div>
+  <div class="card"><div class="stat">${supportItems.length}</div><div class="stat-label">Обращений</div></div>
+  <div class="card"><div class="stat">${promoCodes.length}</div><div class="stat-label">Всего промокодов</div></div>
+  <div class="card"><div class="stat">${activePromos}</div><div class="stat-label">Активных промокодов</div></div>
+  <div class="card"><div class="stat">${redemptions.length}</div><div class="stat-label">Последних активаций</div></div>
+ </div>
+ <div class="card" style="margin-top:15px"><h2>👥 Пользователи</h2>
+  <div class="toolbar"><input id="adminUserSearch" placeholder="Поиск по имени или ID..."></div>
+  <div id="adminUsersList"></div>
+ </div>
+ <div class="card" style="margin-top:15px"><h2>▤ Все материалы пользователей</h2>
+  <div class="toolbar"><input id="adminContentSearch" placeholder="Поиск по названию..."></div>
+  <div id="adminContentList"></div>
+ </div>
+ <div class="card" style="margin-top:15px"><h2>🎟️ Создать промокод</h2>
+  <label>Код</label><input id="newPromoCode" maxlength="40" placeholder="Например FRAGFLOW2026">
+  <label>Тип награды</label><select id="newPromoType">
+   <option value="xp">XP — очки опыта</option><option value="bonus">Бонусные кредиты</option><option value="pro_days">Дни PRO</option>
+  </select>
+  <label>Размер награды</label><input id="newPromoValue" type="number" min="1" max="100000" value="100">
+  <label>Максимум активаций (пусто = без лимита)</label><input id="newPromoMax" type="number" min="1" placeholder="Например 100">
+  <label>Дата окончания (необязательно)</label><input id="newPromoExpiry" type="datetime-local">
+  <button class="btn full" id="createPromo">＋ Создать промокод</button>
+ </div>
+ <div class="card" style="margin-top:15px"><h2>🎟️ Управление промокодами</h2><div id="adminPromosList"></div></div>
+ <div class="card" style="margin-top:15px"><h2>📜 История активаций</h2><div id="adminRedemptionsList"></div></div>
+ <div class="card" style="margin-top:15px"><h2>✉ Обращения пользователей</h2><div id="adminSupportList"></div></div>`;
+ renderAdminUsers();renderAdminContent();renderAdminPromos();renderAdminRedemptions();renderAdminSupport();
+ $("adminRefresh").onclick=async()=>{
+  try{await loadAdminData();renderAdmin();toast("Данные обновлены")}
+  catch(e){toast(e.message)}
+ };
+ $("adminUserSearch").oninput=renderAdminUsers;
+ $("adminContentSearch").oninput=renderAdminContent;
+ $("createPromo").onclick=createPromo;
+}
+function renderAdminUsers(){
+ const root=$("adminUsersList");if(!root)return;
+ const q=($("adminUserSearch")?.value||"").toLowerCase();
+ const list=adminUsers.filter(u=>(u.display_name||"").toLowerCase().includes(q)||u.id.toLowerCase().includes(q));
+ root.innerHTML=list.length?list.map(u=>`
+ <div class="item"><b>${esc(u.display_name||"Без имени")}</b>
+ <p>ID: ${esc(u.id)}</p>
+ <p>Роль: ${esc(u.role)} · XP: ${Number(u.xp||0)} · Бонусы: ${Number(u.bonus_credits||0)}</p>
+ <p>PRO до: ${u.pro_until?new Date(u.pro_until).toLocaleDateString("ru-RU"):"не активен"}</p>
+ <p>Регистрация: ${u.created_at?new Date(u.created_at).toLocaleDateString("ru-RU"):"—"}</p>
+ <div class="actions"><button class="btn secondary" data-role-user="${esc(u.id)}" data-role="${u.role==="admin"?"user":"admin"}">${u.role==="admin"?"Сделать пользователем":"Назначить админом"}</button></div>
+ </div>`).join(""):'<p class="muted">Пользователи не найдены.</p>';
+}
+function renderAdminContent(){
+ const root=$("adminContentList");if(!root)return;
+ const q=($("adminContentSearch")?.value||"").toLowerCase();
+ const list=adminItems.filter(x=>(x.title||"").toLowerCase().includes(q)||(x.body||"").toLowerCase().includes(q));
+ root.innerHTML=list.length?list.map(x=>`
+ <div class="item"><b>${esc(x.title)}</b><p>${esc(x.kind)} · автор: ${esc(x.user_id)}</p>
+ <p>${esc(x.body)}</p><div class="actions"><button class="btn danger" data-admin-delete-content="${esc(x.id)}">Удалить материал</button></div></div>
+ `).join(""):'<p class="muted">Материалов нет.</p>';
+}
+function renderAdminPromos(){
+ const root=$("adminPromosList");if(!root)return;
+ root.innerHTML=promoCodes.length?promoCodes.map(p=>`
+ <div class="item"><b>${esc(p.code)}</b><p>${esc(rewardLabel(p.reward_type,p.reward_value))}</p>
+ <p>Использовано: ${Number(p.uses_count||0)} / ${p.max_uses??"∞"}</p>
+ <p>Статус: ${p.is_active?"Активен":"Выключен"} · Окончание: ${p.expires_at?new Date(p.expires_at).toLocaleString("ru-RU"):"без срока"}</p>
+ <div class="actions"><button class="btn secondary" data-toggle-promo="${esc(p.id)}" data-active="${p.is_active}">${p.is_active?"Отключить":"Включить"}</button>
+ <button class="btn danger" data-delete-promo="${esc(p.id)}">Удалить</button></div></div>
+ `).join(""):'<p class="muted">Промокодов пока нет. Создай первый выше.</p>';
+}
+function renderAdminRedemptions(){
+ const root=$("adminRedemptionsList");if(!root)return;
+ root.innerHTML=redemptions.length?redemptions.map(r=>`
+ <div class="item"><b>Пользователь: ${esc(r.user_id)}</b>
+ <p>Промокод ID: ${esc(r.promo_id)}</p>
+ <p>${r.redeemed_at?new Date(r.redeemed_at).toLocaleString("ru-RU"):""}</p></div>
+ `).join(""):'<p class="muted">Активаций пока нет.</p>';
+}
+function renderAdminSupport(){
+ const root=$("adminSupportList");if(!root)return;
+ root.innerHTML=supportItems.length?supportItems.map(s=>`
+ <div class="item"><b>${esc(s.message)}</b><p>Пользователь: ${esc(s.user_id)}</p>
+ <p>${s.created_at?new Date(s.created_at).toLocaleString("ru-RU"):""}</p>
+ <button class="btn danger" data-delete-support="${esc(s.id)}">Удалить обращение</button></div>
+ `).join(""):'<p class="muted">Обращений пока нет.</p>';
+}
+async function createPromo(){
+ const code=$("newPromoCode").value.trim().toUpperCase().replace(/\s+/g,"");
+ const type=$("newPromoType").value,value=Number($("newPromoValue").value);
+ const maxRaw=$("newPromoMax").value.trim(),max=maxRaw?Number(maxRaw):null;
+ const expiry=$("newPromoExpiry").value;
+ if(!/^[A-Z0-9_-]{3,40}$/.test(code))return toast("Код: 3–40 символов, латиница, цифры, _ или -");
+ if(!Number.isInteger(value)||value<1||value>100000)return toast("Укажи корректную награду");
+ if(max!==null&&(!Number.isInteger(max)||max<1))return toast("Некорректный лимит активаций");
+ const payload={
+  code,reward_type:type,reward_value:value,max_uses:max,is_active:true,
+  starts_at:new Date().toISOString(),expires_at:expiry?new Date(expiry).toISOString():null
+ };
+ try{
+  const {error}=await sb.from("promo_codes").insert(payload);
+  if(error)throw error;
+  $("newPromoCode").value="";$("newPromoMax").value="";$("newPromoExpiry").value="";
+  await loadAdminData();renderAdmin();toast("Промокод создан");
+ }catch(e){toast("Не удалось создать: "+e.message)}
+}
+async function togglePromo(id,active){
+ try{
+  const {error}=await sb.from("promo_codes").update({is_active:!active}).eq("id",id);
+  if(error)throw error;
+  await loadAdminData();renderAdmin();toast("Статус промокода изменён");
+ }catch(e){toast("Ошибка: "+e.message)}
+}
+async function deletePromo(id){
+ if(!confirm("Удалить промокод? История его активаций останется в базе."))return;
+ try{
+  const {error}=await sb.from("promo_codes").delete().eq("id",id);
+  if(error)throw error;
+  await loadAdminData();renderAdmin();toast("Промокод удалён");
+ }catch(e){toast("Ошибка удаления: "+e.message)}
+}
+async function changeRole(id,role){
+ if(!confirm(role==="admin"?"Назначить этого пользователя администратором?":"Снять права администратора?"))return;
+ try{
+  const {data,error}=await sb.rpc("fragflow_set_user_role",{p_user_id:id,p_role:role});
+  if(error)throw error;
+  await loadAdminData();renderAdmin();toast("Роль пользователя обновлена");
+ }catch(e){toast("Не удалось изменить роль: "+e.message)}
+}
+async function adminDeleteContent(id){
+ if(!confirm("Удалить материал этого пользователя?"))return;
+ try{
+  const {error}=await sb.from("content_items").delete().eq("id",id);
+  if(error)throw error;
+  await loadAdminData();renderAdmin();toast("Материал удалён");
+ }catch(e){toast("Ошибка: "+e.message)}
+}
+async function deleteSupport(id){
+ if(!confirm("Удалить обращение?"))return;
+ try{
+  const {error}=await sb.from("support_messages").delete().eq("id",id);
+  if(error)throw error;
+  await loadAdminData();renderAdmin();toast("Обращение удалено");
+ }catch(e){toast("Ошибка: "+e.message)}
+}
+
+document.addEventListener("click",async e=>{
+ const removeFile=e.target.closest("[data-remove-edit-file]");if(removeFile){editSelectedFiles.splice(Number(removeFile.dataset.removeEditFile),1);renderEditFileList();return}
+ const go=e.target.closest("[data-go]");
+ if(go){setPage(go.dataset.go);return}
+ const nav=e.target.closest("[data-page]");
+ if(nav){setPage(nav.dataset.page);return}
+ const del=e.target.closest("[data-delete]");
+ if(del){try{await deleteItem(del.dataset.delete)}catch(err){toast("Ошибка удаления: "+err.message)}return}
+ const edit=e.target.closest("[data-edit]");
+ if(edit){editItem(edit.dataset.edit);return}
+ const cp=e.target.closest("[data-copy]");
+ if(cp){
+  const x=items.find(a=>String(a.id)===String(cp.dataset.copy));
+  if(x)copyText(x.title+"\n\n"+x.body);
+  return;
+ }
+ const role=e.target.closest("[data-role-user]");
+ if(role){changeRole(role.dataset.roleUser,role.dataset.role);return}
+ const dc=e.target.closest("[data-admin-delete-content]");
+ if(dc){adminDeleteContent(dc.dataset.adminDeleteContent);return}
+ const tp=e.target.closest("[data-toggle-promo]");
+ if(tp){togglePromo(tp.dataset.togglePromo,tp.dataset.active==="true");return}
+ const dp=e.target.closest("[data-delete-promo]");
+ if(dp){deletePromo(dp.dataset.deletePromo);return}
+ const ds=e.target.closest("[data-delete-support]");
+ if(ds){deleteSupport(ds.dataset.deleteSupport);return}
+});
+
+$("pageBack")?.addEventListener("click",goBack);
+
+let brandClicks=0,brandTimer=null;
+function handleBrandClick(){
+ brandClicks++;
+ clearTimeout(brandTimer);
+ brandTimer=setTimeout(()=>brandClicks=0,2200);
+ if(brandClicks>=5){
+  brandClicks=0;
+  if(profile?.role==="admin"){setPage("admin");toast("Админ-панель открыта")}
+  else toast("Нет прав администратора");
+ }
+}
+$("brand").addEventListener("click",handleBrandClick);
+$("brandMobile").addEventListener("click",handleBrandClick);
+
+async function boot(){
+ try{
+  const {data,error}=await sb.auth.getSession();
+  if(error)throw error;
+  if(data.session?.user){user=data.session.user;await startApp()}
+  else showAuth();
+ }catch(e){
+  console.error(e);showAuth();showNotice("Ошибка подключения: "+e.message,true);
+ }
+}
+boot();
+
+})();
+</script>
+</body>
+</html>
