@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#F4F9FF">
-<title>FRAGFLOW — Creator Studio</title>
+<title>FRAGFLOW — Creator Studio 2.3</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{
@@ -22,7 +22,8 @@ button{cursor:pointer}
 #auth{min-height:100vh;display:grid;place-items:center;padding:20px}
 .auth-card{width:100%;max-width:420px;background:white;padding:30px;
  border:1px solid var(--border);border-radius:24px;box-shadow:0 12px 40px #173e6510}
-.logo{font-size:27px;font-weight:900;letter-spacing:-1px;color:var(--blue)}
+.logo{font-size:34px;font-weight:950;letter-spacing:-1.5px;color:var(--blue);
+ cursor:pointer;user-select:none}
 .logo span{color:var(--text)}
 .subtitle{color:var(--muted);font-size:14px;margin:8px 0 24px}
 input,textarea,select{width:100%;padding:13px 14px;border:1px solid var(--border);
@@ -52,6 +53,11 @@ textarea{min-height:110px;resize:vertical}
 .user-mini small{display:block;color:var(--muted);overflow-wrap:anywhere;margin-top:4px}
 main{min-width:0;padding:30px;max-width:1400px;width:100%;margin:auto}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:25px}
+.top-left{display:flex;flex-direction:column;gap:12px;min-width:0}
+.mobile-brand{display:none;cursor:pointer;user-select:none;padding:5px 0;
+ width:max-content;max-width:100%;touch-action:manipulation}
+.mobile-brand small{display:block;color:var(--muted);font-size:11px;
+ letter-spacing:2px;margin-top:3px}
 h1{font-size:27px;margin:0 0 7px;letter-spacing:-.8px}
 h2{font-size:19px;margin:0 0 15px}
 p{line-height:1.55}
@@ -85,7 +91,7 @@ p{line-height:1.55}
 @media(max-width:800px){
  #app{display:block;padding-bottom:72px}
  .sidebar{display:none}
- main{padding:20px 15px}
+ main{padding:17px 15px}
  .grid3{grid-template-columns:repeat(2,minmax(0,1fr))}
  .mobilebar{display:flex;position:fixed;z-index:20;bottom:0;left:0;right:0;
  background:white;border-top:1px solid var(--border);padding:7px 3px;
@@ -95,11 +101,15 @@ p{line-height:1.55}
  .mobilebar button.active{color:var(--blue)}
  .mobilebar b{font-size:19px}
  .top{align-items:flex-start}
+ .mobile-brand{display:block}
+ .mobile-brand .logo{font-size:38px}
  h1{font-size:23px}
 }
 @media(max-width:470px){
  .grid,.grid3{grid-template-columns:1fr}
  .auth-card{padding:23px}
+ .top{gap:8px}
+ .top>.tag{font-size:9px}
 }
 </style>
 </head>
@@ -107,7 +117,6 @@ p{line-height:1.55}
 
 <div id="toast" class="hidden"></div>
 
-<!-- AUTH: MAGIC LINK -->
 <section id="auth">
  <div class="auth-card">
   <div class="logo">FRAG<span>FLOW</span></div>
@@ -115,25 +124,19 @@ p{line-height:1.55}
   <div id="authNotice" class="notice hidden"></div>
   <form id="authForm">
    <label for="email">Email</label>
-   <input id="email" type="email" autocomplete="email"
-    required placeholder="you@example.com">
-   <button class="btn full" id="authSubmit" type="submit">
-    Получить ссылку для входа
-   </button>
+   <input id="email" type="email" autocomplete="email" required placeholder="you@example.com">
+   <button class="btn full" id="authSubmit" type="submit">Получить ссылку для входа</button>
   </form>
-  <p class="muted" style="font-size:12px">
-   Мы отправим одноразовую ссылку на твою почту. Пароль не нужен.
-  </p>
+  <p class="muted" style="font-size:12px">Мы отправим одноразовую ссылку на твою почту. Пароль не нужен.</p>
   <p class="muted" style="font-size:11px">Защищённое подключение Supabase</p>
  </div>
 </section>
 
-<!-- APPLICATION -->
 <div id="app" class="hidden">
  <aside class="sidebar">
   <div class="brand" id="brand">
    <div class="logo">FRAG<span>FLOW</span></div>
-   <small>CREATOR STUDIO 2.2</small>
+   <small>CREATOR STUDIO 2.3</small>
   </div>
   <button class="nav active" data-page="home"><span class="ico">⌂</span>Главная</button>
   <button class="nav" data-page="ideas"><span class="ico">✦</span>Генератор</button>
@@ -150,11 +153,17 @@ p{line-height:1.55}
 
  <main>
   <div class="top">
-   <div>
-    <h1 id="pageTitle">Главная</h1>
-    <div class="muted" id="pageSubtitle">Твоя студия создания контента</div>
+   <div class="top-left">
+    <div class="mobile-brand" id="brandMobile">
+     <div class="logo">FRAG<span>FLOW</span></div>
+     <small>CREATOR STUDIO 2.3</small>
+    </div>
+    <div>
+     <h1 id="pageTitle">Главная</h1>
+     <div class="muted" id="pageSubtitle">Твоя студия создания контента</div>
+    </div>
    </div>
-   <span class="tag">FRAGFLOW 2.2</span>
+   <span class="tag">FRAGFLOW 2.3</span>
   </div>
   <div id="page"></div>
  </main>
@@ -172,7 +181,6 @@ p{line-height:1.55}
 (() => {
 "use strict";
 
-// SUPABASE
 const SUPABASE_URL = "https://gwgyakbygirkopftbgmf.supabase.co";
 const SUPABASE_KEY = "sb_publishable_BIG_4e8N7LBmSDtg6V2k4Q_-PqIQmWp";
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -241,6 +249,7 @@ function setPage(name){
  $("pageTitle").textContent=titles[name]?.[0]||"FRAGFLOW";
  $("pageSubtitle").textContent=titles[name]?.[1]||"";
  renderPage();
+ window.scrollTo({top:0,behavior:"smooth"});
 }
 
 function setUserInfo(){
@@ -268,18 +277,15 @@ async function loadItems(){
  const {data,error}=await sb.from("content_items")
   .select("*").eq("user_id",user.id)
   .order("created_at",{ascending:false});
-
  if(error) throw error;
  items=data||[];
 }
 
 async function loadSupport(){
  if(profile?.role!=="admin") return;
-
  const {data,error}=await sb.from("support_messages")
   .select("id,user_id,message,created_at")
   .order("created_at",{ascending:false}).limit(100);
-
  if(error) throw error;
  supportItems=data||[];
 }
@@ -294,7 +300,6 @@ async function refreshData(){
 async function startApp(){
  if(appStarting) return;
  appStarting=true;
-
  try{
   await refreshData();
   showApp();
@@ -308,31 +313,21 @@ async function startApp(){
  }
 }
 
-// AUTH — MAGIC LINK
+// MAGIC LINK AUTH
 $("authForm").onsubmit=async e=>{
  e.preventDefault();
-
  const email=$("email").value.trim().toLowerCase();
  const button=$("authSubmit");
-
  if(!email) return;
-
  button.disabled=true;
  button.textContent="Отправляем ссылку...";
-
  try{
   const redirectUrl=window.location.origin+window.location.pathname;
-
   const {error}=await sb.auth.signInWithOtp({
    email,
-   options:{
-    emailRedirectTo:redirectUrl,
-    shouldCreateUser:true
-   }
+   options:{emailRedirectTo:redirectUrl,shouldCreateUser:true}
   });
-
   if(error) throw error;
-
   showNotice("Письмо отправлено! Открой почту и нажми ссылку для входа в FRAGFLOW.");
  }catch(err){
   console.error(err);
@@ -344,32 +339,20 @@ $("authForm").onsubmit=async e=>{
 };
 
 $("logout").onclick=async()=>{
- try{
-  await sb.auth.signOut();
- }catch(e){
-  console.error(e);
- }
-
- user=null;
- profile=null;
- items=[];
- supportItems=[];
+ try{await sb.auth.signOut()}catch(e){console.error(e)}
+ user=null;profile=null;items=[];supportItems=[];
  showAuth();
  toast("Ты вышел из аккаунта");
 };
 
-// Не выполняем запросы Supabase прямо внутри auth callback.
 sb.auth.onAuthStateChange((event,session)=>{
  if(session?.user){
-  if(!user || user.id!==session.user.id){
+  if(!user||user.id!==session.user.id){
    user=session.user;
    setTimeout(()=>startApp(),0);
   }
  }else{
-  user=null;
-  profile=null;
-  items=[];
-  supportItems=[];
+  user=null;profile=null;items=[];supportItems=[];
   showAuth();
  }
 });
@@ -377,7 +360,6 @@ sb.auth.onAuthStateChange((event,session)=>{
 // PAGE RENDERING
 function renderPage(){
  if(!user) return;
-
  const count=items.length;
  const plans=items.filter(x=>x.kind==="plan").length;
  const ideas=items.filter(x=>x.kind==="idea").length;
@@ -386,19 +368,15 @@ function renderPage(){
   page.innerHTML=`
    <div class="card" style="background:linear-gradient(120deg,#EAF4FF,#fff)">
     <span class="tag">CREATOR WORKSPACE</span>
-    <h2 style="font-size:25px;margin-top:16px">
-     Привет, ${escapeHTML(profile?.display_name||"создатель")}! 👋
-    </h2>
+    <h2 style="font-size:25px;margin-top:16px">Привет, ${escapeHTML(profile?.display_name||"создатель")}! 👋</h2>
     <p class="muted">Добро пожаловать в FRAGFLOW. Здесь можно планировать и создавать контент.</p>
     <button class="btn" data-go="ideas">Создать идею →</button>
    </div>
-
    <div class="grid3" style="margin-top:16px">
     <div class="card"><div class="stat">${count}</div><div class="stat-label">Всего материалов</div></div>
     <div class="card"><div class="stat">${ideas}</div><div class="stat-label">Идей</div></div>
     <div class="card"><div class="stat">${plans}</div><div class="stat-label">Записей в плане</div></div>
    </div>
-
    <div class="card" style="margin-top:16px">
     <h2>Быстрый доступ</h2>
     <div class="actions">
@@ -408,7 +386,6 @@ function renderPage(){
      <button class="btn secondary" data-go="analytics">▥ Аналитика</button>
     </div>
    </div>
-
    <div class="card" style="margin-top:16px">
     <h2>Последние материалы</h2>
     ${renderItems(items.slice(0,5))}
@@ -420,34 +397,22 @@ function renderPage(){
    <div class="card">
     <h2>Генератор контента</h2>
     <p class="muted">Выбери платформу и тему — получи основу для публикации.</p>
-
     <label>Платформа</label>
     <select id="ideaPlatform">
-     <option>TikTok</option>
-     <option>YouTube</option>
-     <option>YouTube Shorts</option>
-     <option>Instagram Reels</option>
-     <option>Telegram</option>
+     <option>TikTok</option><option>YouTube</option>
+     <option>YouTube Shorts</option><option>Instagram Reels</option><option>Telegram</option>
     </select>
-
     <label>Тема публикации</label>
     <input id="ideaTopic" placeholder="Например: советы начинающим авторам">
-
     <label>Формат</label>
     <select id="ideaType">
-     <option value="video">Короткое видео</option>
-     <option value="story">История</option>
-     <option value="list">Полезный список</option>
-     <option value="review">Обзор</option>
+     <option value="video">Короткое видео</option><option value="story">История</option>
+     <option value="list">Полезный список</option><option value="review">Обзор</option>
     </select>
-
     <button class="btn full" id="generateIdea">✦ Создать идею</button>
     <div id="ideaResult"></div>
    </div>
-   <div class="notice">
-    Сейчас используется встроенный генератор шаблонов. Для настоящей AI-генерации потребуется отдельное серверное подключение к AI API.
-   </div>`;
-
+   <div class="notice">Сейчас используется встроенный генератор шаблонов. Для настоящей AI-генерации потребуется отдельное серверное подключение к AI API.</div>`;
   $("generateIdea").onclick=generateIdea;
  }
 
@@ -456,27 +421,19 @@ function renderPage(){
    <div class="card">
     <h2>Добавить в контент-план</h2>
     <input id="planTitle" placeholder="Название публикации">
-
     <label>Дата публикации</label>
     <input id="planDate" type="date">
-
     <select id="planPlatform">
-     <option>TikTok</option>
-     <option>YouTube</option>
-     <option>Instagram</option>
-     <option>Telegram</option>
-     <option>Другое</option>
+     <option>TikTok</option><option>YouTube</option><option>Instagram</option>
+     <option>Telegram</option><option>Другое</option>
     </select>
-
     <textarea id="planBody" placeholder="Описание, заметки, статус..."></textarea>
     <button class="btn" id="savePlan">Сохранить в облако</button>
    </div>
-
    <div class="card" style="margin-top:16px">
     <h2>Мой контент-план</h2>
     ${renderItems(items.filter(x=>x.kind==="plan"))}
    </div>`;
-
   $("savePlan").onclick=savePlan;
  }
 
@@ -484,13 +441,10 @@ function renderPage(){
   page.innerHTML=`
    <div class="card">
     <h2>Конструктор обложек</h2>
-
     <label>Заголовок</label>
     <input id="coverTitle" maxlength="70" placeholder="ТВОЙ ЗАГОЛОВОК">
-
     <label>Подзаголовок</label>
     <input id="coverSub" maxlength="100" placeholder="Короткое описание">
-
     <label>Цвет фона</label>
     <select id="coverColor">
      <option value="blue">Голубой градиент</option>
@@ -498,22 +452,12 @@ function renderPage(){
      <option value="purple">Фиолетовый</option>
      <option value="mint">Мятный</option>
     </select>
-
     <div class="cover" id="coverPreview">
-     <div>
-      <h2>ТВОЙ ЗАГОЛОВОК</h2>
-      <p>Короткое описание</p>
-      <b>FRAGFLOW</b>
-     </div>
+     <div><h2>ТВОЙ ЗАГОЛОВОК</h2><p>Короткое описание</p><b>FRAGFLOW</b></div>
     </div>
-
     <button class="btn" id="downloadCover">Скачать PNG</button>
    </div>`;
-
-  ["coverTitle","coverSub","coverColor"].forEach(id=>{
-   $(id).oninput=updateCover;
-  });
-
+  ["coverTitle","coverSub","coverColor"].forEach(id=>$(id).oninput=updateCover);
   $("downloadCover").onclick=downloadCover;
  }
 
@@ -521,22 +465,16 @@ function renderPage(){
   const all=items.length;
   const planCount=items.filter(x=>x.kind==="plan").length;
   const ideaCount=items.filter(x=>x.kind==="idea").length;
-
   page.innerHTML=`
    <div class="grid3">
     <div class="card"><div class="stat">${all}</div><div class="stat-label">Всего материалов</div></div>
     <div class="card"><div class="stat">${ideaCount}</div><div class="stat-label">Идеи</div></div>
     <div class="card"><div class="stat">${planCount}</div><div class="stat-label">План публикаций</div></div>
    </div>
-
    <div class="card" style="margin-top:16px">
     <h2>Твоя активность</h2>
-    <p class="muted">
-     Здесь отображается количество материалов, сохранённых во FRAGFLOW. Статистика просмотров и подписчиков из соцсетей пока не подключена.
-    </p>
-    <div class="notice">
-     Для реальной аналитики TikTok, YouTube и других платформ потребуются их API и разрешения.
-    </div>
+    <p class="muted">Здесь отображается количество материалов, сохранённых во FRAGFLOW. Статистика просмотров и подписчиков из соцсетей пока не подключена.</p>
+    <div class="notice">Для реальной аналитики TikTok, YouTube и других платформ потребуются их API и разрешения.</div>
    </div>`;
  }
 
@@ -544,26 +482,19 @@ function renderPage(){
   page.innerHTML=`
    <div class="card">
     <h2>Мой профиль</h2>
-
     <label>Имя</label>
-    <input id="profileName" maxlength="60"
-     value="${escapeHTML(profile?.display_name||"")}">
-
+    <input id="profileName" maxlength="60" value="${escapeHTML(profile?.display_name||"")}">
     <label>Email</label>
     <input value="${escapeHTML(user.email||"")}" disabled>
-
     <label>Роль</label>
     <input value="${profile?.role==="admin"?"Администратор":"Пользователь"}" disabled>
-
     <button class="btn" id="saveProfile">Сохранить профиль</button>
    </div>
-
    <div class="card" style="margin-top:16px">
     <h2>Мои данные</h2>
     <p class="muted">Материалы хранятся в облачной базе FRAGFLOW.</p>
     <button class="btn secondary" id="exportData">Экспортировать мои данные</button>
    </div>`;
-
   $("saveProfile").onclick=saveProfile;
   $("exportData").onclick=exportData;
  }
@@ -573,33 +504,16 @@ function renderPage(){
    page.innerHTML='<div class="card">Доступ запрещён.</div>';
    return;
   }
-
   page.innerHTML=`
-   <div class="admin-title">
-    <h2>FRAGFLOW ADMIN</h2>
-    <span class="tag">PRIVATE</span>
-   </div>
-
+   <div class="admin-title"><h2>FRAGFLOW ADMIN</h2><span class="tag">PRIVATE</span></div>
    <div class="grid3">
-    <div class="card">
-     <div class="stat" id="adminUsers">...</div>
-     <div class="stat-label">Пользователей</div>
-    </div>
-    <div class="card">
-     <div class="stat">${items.length}</div>
-     <div class="stat-label">Материалов в твоём аккаунте</div>
-    </div>
-    <div class="card">
-     <div class="stat">${supportItems.length}</div>
-     <div class="stat-label">Обращений</div>
-    </div>
+    <div class="card"><div class="stat" id="adminUsers">...</div><div class="stat-label">Пользователей</div></div>
+    <div class="card"><div class="stat">${items.length}</div><div class="stat-label">Материалов в твоём аккаунте</div></div>
+    <div class="card"><div class="stat">${supportItems.length}</div><div class="stat-label">Обращений</div></div>
    </div>
-
    <div class="card" style="margin-top:16px">
-    <h2>Пользователи</h2>
-    <div id="adminUserList">Загрузка...</div>
+    <h2>Пользователи</h2><div id="adminUserList">Загрузка...</div>
    </div>
-
    <div class="card" style="margin-top:16px">
     <h2>Обращения пользователей</h2>
     ${supportItems.length?supportItems.map(s=>`
@@ -608,31 +522,22 @@ function renderPage(){
       <p>ID: ${escapeHTML(s.user_id)} · ${new Date(s.created_at).toLocaleString("ru-RU")}</p>
      </div>`).join(""):'<p class="muted">Обращений пока нет.</p>'}
    </div>
-
-   <div class="actions">
-    <button class="btn secondary" id="adminRefresh">Обновить данные</button>
-   </div>`;
-
+   <div class="actions"><button class="btn secondary" id="adminRefresh">Обновить данные</button></div>`;
   loadAdminUsers();
-
   $("adminRefresh").onclick=async()=>{
    try{
     await refreshData();
     setPage("admin");
     toast("Данные обновлены");
-   }catch(e){
-    toast(e.message);
-   }
+   }catch(e){toast(e.message)}
   };
  }
 
- // Форма поддержки показывается в профиле.
  if(currentPage==="profile") addSupportForm();
 }
 
 function renderItems(list){
  if(!list.length) return '<p class="muted">Пока здесь пусто.</p>';
-
  return list.map(x=>`
   <div class="item">
    <strong>${escapeHTML(x.title)}</strong>
@@ -646,16 +551,10 @@ function renderItems(list){
 
 async function saveItem(kind,title,body){
  if(!title.trim()) return toast("Добавь название");
-
  const {data,error}=await sb.from("content_items").insert({
-  user_id:user.id,
-  kind,
-  title:title.trim(),
-  body:body.trim()
+  user_id:user.id,kind,title:title.trim(),body:body.trim()
  }).select().single();
-
  if(error) throw error;
-
  items.unshift(data);
  toast("Сохранено в облако");
  renderPage();
@@ -665,301 +564,193 @@ async function savePlan(){
  try{
   const date=$("planDate").value;
   const platform=$("planPlatform").value;
-
   const body=`Дата: ${date||"Не указана"}\nПлатформа: ${platform}\n\n${$("planBody").value}`;
-
   await saveItem("plan",$("planTitle").value,body);
- }catch(e){
-  toast("Ошибка: "+e.message);
- }
+ }catch(e){toast("Ошибка: "+e.message)}
 }
 
 function generateIdea(){
  const topic=$("ideaTopic").value.trim();
  if(!topic) return toast("Напиши тему");
-
  const platform=$("ideaPlatform").value;
  const type=$("ideaType").value;
-
  const templates={
   video:`Хук: «Ты тоже сталкивался с этим?»
 Основная часть: расскажи о ${topic}.
 Покажи 2–3 наглядных примера.
 Финал: предложи зрителю поделиться своим опытом.`,
-
   story:`Начни с интересного события, связанного с темой «${topic}».
 Расскажи, что произошло, чему это научило и какой вывод можно сделать.`,
-
   list:`Заголовок: «3 вещи, которые стоит знать о теме: ${topic}».
 1. Первый полезный совет.
 2. Второй важный момент.
 3. Практический вывод.`,
-
   review:`Представь тему «${topic}».
 Расскажи, что в ней полезно, какие есть особенности и кому это может пригодиться.`
  };
-
  const result=`Платформа: ${platform}\n\n${templates[type]}`;
-
  $("ideaResult").innerHTML=`
   <div class="notice success" style="margin-top:18px">
    <b>Твоя идея</b>
    <p style="white-space:pre-wrap">${escapeHTML(result)}</p>
    <button class="btn secondary" id="saveIdea">Сохранить идею</button>
   </div>`;
-
  $("saveIdea").onclick=async()=>{
-  try{
-   await saveItem("idea",topic,result);
-  }catch(e){
-   toast("Ошибка: "+e.message);
-  }
+  try{await saveItem("idea",topic,result)}
+  catch(e){toast("Ошибка: "+e.message)}
  };
 }
 
 async function saveProfile(){
  const name=$("profileName").value.trim();
-
  try{
-  const {error}=await sb.from("profiles")
-   .update({display_name:name}).eq("id",user.id);
-
+  const {error}=await sb.from("profiles").update({display_name:name}).eq("id",user.id);
   if(error) throw error;
-
   await loadProfile();
   toast("Профиль сохранён");
- }catch(e){
-  toast("Ошибка: "+e.message);
- }
+ }catch(e){toast("Ошибка: "+e.message)}
 }
 
 async function exportData(){
- const blob=new Blob([JSON.stringify({
-  profile,
-  content:items
- },null,2)],{type:"application/json"});
-
+ const blob=new Blob([JSON.stringify({profile,content:items},null,2)],{type:"application/json"});
  const url=URL.createObjectURL(blob);
  const a=document.createElement("a");
-
- a.href=url;
- a.download="fragflow-data.json";
- a.click();
-
- URL.revokeObjectURL(url);
+ a.href=url;a.download="fragflow-data.json";a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 
 function updateCover(){
  const title=$("coverTitle").value||"ТВОЙ ЗАГОЛОВОК";
  const sub=$("coverSub").value||"Короткое описание";
-
  const colors={
   blue:"linear-gradient(135deg,#176BC4,#70C5FF)",
   dark:"linear-gradient(135deg,#101C35,#31547F)",
   purple:"linear-gradient(135deg,#5B43C5,#A78BFA)",
   mint:"linear-gradient(135deg,#168D84,#83DCC7)"
  };
-
  $("coverPreview").style.background=colors[$("coverColor").value];
-
  $("coverPreview").innerHTML=`
-  <div>
-   <h2>${escapeHTML(title)}</h2>
-   <p>${escapeHTML(sub)}</p>
-   <b>FRAGFLOW</b>
-  </div>`;
+  <div><h2>${escapeHTML(title)}</h2><p>${escapeHTML(sub)}</p><b>FRAGFLOW</b></div>`;
 }
 
 function downloadCover(){
  const title=$("coverTitle").value||"ТВОЙ ЗАГОЛОВОК";
  const sub=$("coverSub").value||"Короткое описание";
-
  const colors={
-  blue:["#176BC4","#70C5FF"],
-  dark:["#101C35","#31547F"],
-  purple:["#5B43C5","#A78BFA"],
-  mint:["#168D84","#83DCC7"]
+  blue:["#176BC4","#70C5FF"],dark:["#101C35","#31547F"],
+  purple:["#5B43C5","#A78BFA"],mint:["#168D84","#83DCC7"]
  }[$("coverColor").value];
-
  const canvas=document.createElement("canvas");
- canvas.width=1080;
- canvas.height=1080;
-
+ canvas.width=1080;canvas.height=1080;
  const ctx=canvas.getContext("2d");
  const g=ctx.createLinearGradient(0,0,1080,1080);
-
- g.addColorStop(0,colors[0]);
- g.addColorStop(1,colors[1]);
-
- ctx.fillStyle=g;
- ctx.fillRect(0,0,1080,1080);
-
- ctx.textAlign="center";
- ctx.fillStyle="white";
- ctx.font="bold 86px Arial";
-
+ g.addColorStop(0,colors[0]);g.addColorStop(1,colors[1]);
+ ctx.fillStyle=g;ctx.fillRect(0,0,1080,1080);
+ ctx.textAlign="center";ctx.fillStyle="white";ctx.font="bold 86px Arial";
  const words=title.toUpperCase().split(" ");
  let lines=[],line="";
-
  words.forEach(w=>{
   const test=line?line+" "+w:w;
-
-  if(ctx.measureText(test).width>900&&line){
-   lines.push(line);
-   line=w;
-  }else{
-   line=test;
-  }
+  if(ctx.measureText(test).width>900&&line){lines.push(line);line=w}
+  else{line=test}
  });
-
  if(line) lines.push(line);
-
  let y=460-(lines.length-1)*55;
-
- lines.forEach(t=>{
-  ctx.fillText(t,540,y);
-  y+=110;
- });
-
- ctx.font="36px Arial";
- ctx.fillText(sub,540,y+40,900);
-
- ctx.font="bold 30px Arial";
- ctx.fillText("FRAGFLOW",540,950);
-
+ lines.forEach(t=>{ctx.fillText(t,540,y);y+=110});
+ ctx.font="36px Arial";ctx.fillText(sub,540,y+40,900);
+ ctx.font="bold 30px Arial";ctx.fillText("FRAGFLOW",540,950);
  const a=document.createElement("a");
- a.download="fragflow-cover.png";
- a.href=canvas.toDataURL("image/png");
- a.click();
+ a.download="fragflow-cover.png";a.href=canvas.toDataURL("image/png");a.click();
 }
 
 async function loadAdminUsers(){
  const box=$("adminUserList");
-
  try{
   const {data,error}=await sb.from("profiles")
    .select("id,display_name,role,created_at")
    .order("created_at",{ascending:false}).limit(100);
-
   if(error) throw error;
-
   $("adminUsers").textContent=data.length;
-
   box.innerHTML=data.map(p=>`
    <div class="item">
     <strong>${escapeHTML(p.display_name||"Без имени")}</strong>
-    <p>${escapeHTML(p.id)}</p>
+    <p>ID: ${escapeHTML(p.id)}</p>
     <span class="tag">${escapeHTML(p.role)}</span>
     <p>${new Date(p.created_at).toLocaleDateString("ru-RU")}</p>
    </div>`).join("")||'<p class="muted">Пользователей пока нет.</p>';
-
- }catch(e){
-  box.textContent="Не удалось загрузить пользователей: "+e.message;
- }
+ }catch(e){box.textContent="Не удалось загрузить пользователей: "+e.message}
 }
 
-// SUPPORT FORM
+// SUPPORT
 function addSupportForm(){
  if($("supportCard")) return;
-
  const card=document.createElement("div");
- card.id="supportCard";
- card.className="card";
- card.style.marginTop="16px";
-
+ card.id="supportCard";card.className="card";card.style.marginTop="16px";
  card.innerHTML=`
   <h2>Поддержка</h2>
-  <textarea id="supportText" maxlength="2000"
-   placeholder="Опиши вопрос или проблему..."></textarea>
+  <textarea id="supportText" maxlength="2000" placeholder="Опиши вопрос или проблему..."></textarea>
   <button class="btn secondary" id="sendSupport">Отправить обращение</button>`;
-
  page.appendChild(card);
-
  $("sendSupport").onclick=async()=>{
   const message=$("supportText").value.trim();
-
   if(!message) return toast("Напиши сообщение");
-
   try{
-   const {error}=await sb.from("support_messages").insert({
-    user_id:user.id,
-    message
-   });
-
+   const {error}=await sb.from("support_messages").insert({user_id:user.id,message});
    if(error) throw error;
-
    $("supportText").value="";
    toast("Обращение отправлено");
-  }catch(e){
-   toast("Ошибка: "+e.message);
-  }
+  }catch(e){toast("Ошибка: "+e.message)}
  };
 }
 
-// EVENTS
+// NAVIGATION AND DELETE
 document.addEventListener("click",async e=>{
  const go=e.target.closest("[data-go]");
-
- if(go){
-  setPage(go.dataset.go);
-  return;
- }
-
+ if(go){setPage(go.dataset.go);return}
  const nav=e.target.closest("[data-page]");
-
- if(nav){
-  setPage(nav.dataset.page);
-  return;
- }
-
+ if(nav){setPage(nav.dataset.page);return}
  const del=e.target.closest("[data-delete]");
-
  if(del){
   if(!confirm("Удалить этот материал?")) return;
-
   try{
-   const {error}=await sb.from("content_items")
-    .delete().eq("id",del.dataset.delete);
-
+   const {error}=await sb.from("content_items").delete().eq("id",del.dataset.delete);
    if(error) throw error;
-
    items=items.filter(x=>x.id!==del.dataset.delete);
    toast("Материал удалён");
    renderPage();
-  }catch(err){
-   toast("Ошибка удаления: "+err.message);
-  }
+  }catch(err){toast("Ошибка удаления: "+err.message)}
  }
 });
 
-// ADMIN ACCESS: 5 TAPS ON LOGO
+// ADMIN ACCESS: FIVE TAPS ON VISIBLE LOGO
 let brandClicks=0;
-let brandTimer;
+let brandTimer=null;
 
-$("brand").addEventListener("click",()=>{
+function handleBrandClick(){
  brandClicks++;
  clearTimeout(brandTimer);
-
- brandTimer=setTimeout(()=>brandClicks=0,1800);
+ brandTimer=setTimeout(()=>{brandClicks=0},2200);
 
  if(brandClicks>=5){
   brandClicks=0;
-
+  clearTimeout(brandTimer);
   if(profile?.role==="admin"){
    setPage("admin");
+   toast("Добро пожаловать в админ-панель!");
   }else{
-   toast("Доступ запрещён");
+   toast("Доступ запрещён: нет роли администратора");
   }
  }
-});
+}
+
+$("brand").addEventListener("click",handleBrandClick);
+$("brandMobile").addEventListener("click",handleBrandClick);
 
 // START
 async function boot(){
  try{
   const {data,error}=await sb.auth.getSession();
-
   if(error) throw error;
-
   if(data.session?.user){
    user=data.session.user;
    await startApp();
@@ -972,7 +763,6 @@ async function boot(){
   showNotice("Ошибка подключения: "+error.message,true);
  }
 }
-
 boot();
 
 })();
