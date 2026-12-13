@@ -1782,7 +1782,7 @@ async function loadWalletData(){
   $("walletHistory").innerHTML=h.length?h.map(x=>`<div class="item"><strong>${esc(x.description||x.reason||x.type||"Операция")}</strong><p>${esc(x.amount??x.credits??"")} · ${esc(x.created_at||"")}</p></div>`).join(""):`<p class="muted">Операций пока нет.</p>`;
  }catch(e){
   $("walletBalance").textContent="—";
-  $("walletHistory").innerHTML=`<div class="notice error">Не удалось загрузить кошелёк: ${esc(e.message)}. Проверь, что SQL-части FRAGFLOW 6.0 выполнены и функции доступны.</div>`;
+  $("walletHistory").innerHTML=`<div class="notice error">Не удалось загрузить кошелёк: ${esc(e.message)}. Проверь соединение и доступ к аккаунту. Если ошибка повторится, сохрани её точный текст.</div>`;
  }
 }
 async function renderCommunity(){
@@ -1828,7 +1828,7 @@ async function publishCommunityPost(){
   await loadCommunityFeed();toast("Публикация опубликована");
  }catch(e){
   if(uploaded?.path)await sb.storage.from("fragflow-community").remove([uploaded.path]).catch(()=>{});
-  $("communityPublishStatus").innerHTML=`<div class="notice error">Не удалось опубликовать: ${esc(e.message)}. Проверь SQL-обновление FRAGFLOW 8.2 и Storage.</div>`;
+  $("communityPublishStatus").innerHTML=`<div class="notice error">Не удалось опубликовать: ${esc(e.message)}. Проверь формат файла, размер до 50 МБ и доступ к хранилищу.</div>`;
  }finally{isPublishingPost=false;if(button){button.disabled=false;button.textContent="Опубликовать"}}
 }
 let creatorDirectoryRows=[];
@@ -1897,7 +1897,7 @@ async function loadCommunityFeed(){
    const media=p.media_url?(p.media_type==="video"?`<video class="ff-social-media" controls playsinline preload="metadata" src="${esc(p.media_url)}"></video>`:`<img class="ff-social-media" loading="lazy" src="${esc(p.media_url)}" alt="Медиа публикации">`):"";
    return `<article class="ff-social-post"><b>${esc(p.title||"Публикация автора")}</b><p>${esc(p.body||"")}</p>${media}<div class="ff-social-meta"><button class="tag" type="button" data-view-creator="${esc(p.user_id)}">Автор: ${esc(authorName(p.user_id))}</button><span class="tag">${esc(p.created_at?new Date(p.created_at).toLocaleString("ru-RU"):"")}</span><span class="tag">${followCounts[p.user_id]||0} подписчиков</span></div><div class="ff-social-actions"><button class="btn ${liked?"":"secondary"}" data-social-like="${esc(p.id)}">${liked?"♥":"♡"} ${pl.length}</button>${!own?`<button class="btn secondary ff-social-follow" data-social-follow="${esc(p.user_id)}">${mine.has(p.user_id)?"Вы подписаны":"＋ Подписаться"}</button>`:""}${own?`<button class="btn danger" data-delete-community="${esc(p.id)}">Удалить</button>`:""}</div><div style="margin-top:12px"><b>Комментарии (${pc.length})</b>${pc.slice(-5).map(c=>`<div class="ff-social-comment"><small><button class="tag" type="button" data-view-creator="${esc(c.user_id)}">${esc(authorName(c.user_id))}</button> · ${esc(new Date(c.created_at).toLocaleString("ru-RU"))}</small><div>${esc(c.body)}</div>${c.user_id===user.id?`<button class="btn ghost" data-social-delete-comment="${esc(c.id)}">Удалить</button>`:""}</div>`).join("")}<div class="actions" style="margin-top:8px"><input aria-label="Комментарий" data-social-comment-input="${esc(p.id)}" maxlength="1000" placeholder="Написать комментарий..."><button class="btn secondary" data-social-comment="${esc(p.id)}">Отправить</button></div></div></article>`;
   }).join("");
- }catch(e){root.innerHTML=`<div class="notice error">Не удалось загрузить сообщество: ${esc(e.message)}. Примени SQL-обновление FRAGFLOW 8.2.</div>`}
+ }catch(e){root.innerHTML=`<div class="notice error">Не удалось загрузить сообщество: ${esc(e.message)}. Проверь соединение и доступ к публикациям.</div>`}
 }
 async function openCreatorProfile(userId){
  const modal=$("creatorProfileModal"),content=$("creatorProfileContent"),title=$("creatorProfileTitle");if(!modal||!content)return;
