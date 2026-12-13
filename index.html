@@ -321,7 +321,7 @@ body.ff-dark .auth-title{color:var(--text)}
  .card,.btn,.nav,.mobilebar button{transition:none!important;animation:none!important}
 }
 
-</style>
+.ff-ai-usage{margin-top:10px;padding:10px 13px;border:1px solid var(--border);border-radius:12px;background:var(--soft);color:var(--muted);font-size:12px;font-weight:750}.ff-ai-usage.is-empty{border-color:#f1c6c6;background:#fff4f4;color:#a53d3d}\n</style>
 
 <style id="fragflow-theme-pack">
 /* FRAGFLOW 1.2 visual polish + theme palette */
@@ -1487,12 +1487,13 @@ function renderPage(){
   page.innerHTML=`<div class="ff-chat-layout">
    <aside class="card ff-chat-sidebar"><div class="ff-chat-sidehead"><strong>Мои диалоги</strong><button class="btn" id="ffNewChat">＋ Новый</button></div><div id="ffChatList"></div></aside>
    <section class="card ff-chat-main"><div class="ff-chat-head"><div><span class="tag">FRAGFLOW AI</span><h2 style="margin:9px 0 3px">✧ ИИ-чат</h2><p class="muted" style="margin:0;font-size:12px">Продолжай диалог — сообщения сохраняются на этом устройстве.</p></div><span class="tag">⚡ Облачный ИИ · потоковый ответ</span></div>
-    <div class="notice" id="ffChatStatus">FRAGFLOW AI подключается через защищённую Edge Function. Ответ будет появляться по мере генерации; можно перейти в другой раздел — запрос продолжится.</div>
+    <div class="notice" id="ffChatStatus">FRAGFLOW AI подключается через защищённую Edge Function. Ответ будет появляться по мере генерации; можно перейти в другой раздел — запрос продолжится.</div><div class="ff-ai-usage" id="ffAIUsage" role="status" aria-live="polite">Загрузка дневного лимита…</div>
     <div class="ff-chat-messages" id="ffChatMessages"></div>
-    <div class="ff-chat-compose"><textarea id="ffChatInput" rows="2" placeholder="Напиши сообщение…"></textarea><button class="btn" id="ffSendChat">Отправить ➤</button></div>
+    <div class="ff-chat-compose"><textarea id="ffChatInput" rows="2" maxlength="2400" placeholder="Напиши сообщение…"></textarea><button class="btn" id="ffSendChat">Отправить ➤</button></div>
     <div class="ff-chat-foot"><span class="muted">Enter — отправить · Shift + Enter — новая строка</span><button class="btn ghost" id="ffClearChat">Очистить диалог</button></div>
    </section></div>`;
   ffRenderChat();
+  ffRefreshAIUsage();
   $("ffNewChat").onclick=ffNewChat;
   $("ffSendChat").onclick=ffSendMessage;
   $("ffClearChat").onclick=ffClearChat;
@@ -2100,6 +2101,25 @@ function ffNewChatData(){const c={id:"chat_"+Date.now()+"_"+Math.random().toStri
 function ffActiveChat(){return ffChats.find(c=>c.id===ffActiveChatId)}
 function ffNewChat(){ffNewChatData();ffRenderChat();$("ffChatInput")?.focus()}
 function ffClearChat(){const c=ffActiveChat();if(!c)return;c.messages=[];c.title="Новый диалог";c.updated=Date.now();ffSaveChats();ffRenderChat()}
+async function ffRefreshAIUsage(){
+ const node=$("ffAIUsage");if(!node||!user)return;
+ node.textContent="Проверяем дневной лимит…";
+ try{
+  const {data,error}=await sb.rpc("fragflow_get_ai_usage");
+  if(error)throw error;
+  const usage=Array.isArray(data)?(data[0]||{}):(data||{});
+  const used=Math.max(0,Number(usage.used)||0);
+  const limit=Math.max(0,Number(usage.daily_limit)||0);
+  const remaining=Math.max(0,Number(usage.remaining??(limit-used))||0);
+  const plan={free:"FREE",pro:"PRO",elite:"ELITE"}[usage.plan]||"тариф";
+  node.textContent=`Сегодня: ${used} из ${limit} запросов · осталось ${remaining} · ${plan}`;
+  node.classList.toggle("is-empty",remaining===0);
+ }catch(error){
+  node.textContent="Лимит проверяется сервером при каждом запросе.";
+  node.classList.remove("is-empty");
+ }
+}
+
 function ffRenderChat(){
  const list=$("ffChatList"),root=$("ffChatMessages");if(!list||!root)return;
  list.innerHTML=ffChats.map(c=>`<button class="ff-chat-thread ${c.id===ffActiveChatId?"active":""}" data-chat-id="${esc(c.id)}"><span>${esc(c.title||"Новый диалог")}</span><small>${c.messages.length} сообщ.</small></button>`).join("");
@@ -2152,7 +2172,7 @@ async function ffSendMessage(){
   if(sessionError)throw sessionError;
   const accessToken=sessionData?.session?.access_token;
   if(!accessToken)throw new Error("Сессия входа не найдена. Выйди и войди в FRAGFLOW заново.");
-  const history=chat.messages.filter(m=>!m.pending).slice(-10).map(m=>(m.role==="user"?"Пользователь: ":"FRAGFLOW AI: ")+String(m.content||"").slice(0,1400)).join("\n\n");
+  const history=chat.messages.filter(m=>!m.pending).slice(-8).map(m=>(m.role==="user"?"Пользователь: ":"FRAGFLOW AI: ")+String(m.content||"").slice(0,650)).join("\n\n");
   const fullPrompt="Ты FRAGFLOW AI — полезный русскоязычный помощник для создателей контента. Отвечай быстро, ясно и по существу. Учитывай историю диалога, не выдумывай факты. Если данных не хватает, задай один уточняющий вопрос.\n\nИстория диалога:\n"+history+"\n\nОтветь на последнее сообщение пользователя.";
   const response=await fetch(`${SUPABASE_URL}/functions/v1/rapid-handler`,{
    method:"POST",
@@ -2178,7 +2198,7 @@ async function ffSendMessage(){
   if(currentPage==="assistant"&&ffActiveChatId===chat.id&&$("ffChatStatus"))$("ffChatStatus").textContent="Не удалось подключиться к ИИ.";
  }finally{
   ffChatBusy=false;chat.updated=Date.now();ffSaveChats();
-  if(currentPage==="assistant")ffRenderChat();
+  if(currentPage==="assistant"){ffRenderChat();ffRefreshAIUsage();}
   if(send)send.disabled=false;
  }
 }
