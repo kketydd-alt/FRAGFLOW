@@ -712,21 +712,47 @@ async function startApp(){
  }finally{appStarting=false}
 }
 
+let authCooldownUntil=0,authCooldownTimer=null;
+function updateAuthCooldown(){
+ const b=$("authSubmit"),left=Math.ceil((authCooldownUntil-Date.now())/1000);
+ if(left<=0){
+  authCooldownUntil=0;b.disabled=false;b.textContent="Получить ссылку для входа";
+  if(authCooldownTimer)clearTimeout(authCooldownTimer);
+  authCooldownTimer=null;return;
+ }
+ b.disabled=true;b.textContent="Повторить через "+left+" с";
+ if(authCooldownTimer)clearTimeout(authCooldownTimer);
+ authCooldownTimer=setTimeout(updateAuthCooldown,1000);
+}
 $("authForm").onsubmit=async e=>{
- e.preventDefault();
- const email=$("email").value.trim().toLowerCase(),b=$("authSubmit");
- if(!email)return;
- b.disabled=true;b.textContent="Отправляем...";
- try{
-  const redirectUrl=window.location.origin+window.location.pathname;
-  const {error}=await sb.auth.signInWithOtp({
-   email,options:{emailRedirectTo:redirectUrl,shouldCreateUser:true}
-  });
-  if(error)throw error;
-  showNotice("Письмо отправлено! Открой почту и нажми ссылку для входа.");
- }catch(err){showNotice(err.message||"Не удалось отправить письмо.",true)}
- finally{b.disabled=false;b.textContent="Получить ссылку для входа"}
-};
+  e.preventDefault();
+  const email=$("email").value.trim().toLowerCase(),b=$("authSubmit");
+  if(!email)return;
+  if(Date.now()<authCooldownUntil){updateAuthCooldown();return;}
+  b.disabled=true;b.textContent="Отправляем...";
+  try{
+   const redirectUrl=window.location.origin+window.location.pathname;
+   const {error}=await sb.auth.signInWithOtp({
+    email,options:{emailRedirectTo:redirectUrl,shouldCreateUser:true}
+   });
+   if(error)throw error;
+   showNotice("Письмо отправлено! Открой почту, проверь папку «Спам» и нажми ссылку для входа. Повторная отправка станет доступна через минуту.");
+   authCooldownUntil=Date.now()+60000;
+  }catch(err){
+   const message=String(err?.message||"");
+   if(/rate.?limit|too many|429|over_email_send_rate_limit/i.test(message)){
+    showNotice("Слишком много запросов на вход. Подожди около минуты и используй последнюю ссылку из письма.",true);
+    authCooldownUntil=Date.now()+60000;
+   }else if(/failed to fetch|network/i.test(message)){
+    showNotice("Не удалось связаться с сервером. Проверь интернет и попробуй ещё раз.",true);
+   }else{
+    showNotice(message||"Не удалось отправить письмо.",true);
+   }
+  }finally{
+   if(authCooldownUntil>Date.now())updateAuthCooldown();
+   else{b.disabled=false;b.textContent="Получить ссылку для входа"}
+  }
+ };
 async function performLogout(){
  if(!confirm("Выйти из аккаунта FRAGFLOW на этом устройстве?"))return;
  try{
