@@ -1118,7 +1118,7 @@ async function renderEditAudioInfo(){
  if(remove)remove.disabled=!editAudioFile;
 }
 
-function loadVideoEngine(){
+async function loadVideoEngine(){
  if(ffmpegInstance)return ffmpegInstance;
  if(ffmpegLoading)return ffmpegLoading;
  ffmpegLoading=(async()=>{
