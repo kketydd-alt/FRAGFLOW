@@ -8,7 +8,7 @@
 <title>FRAGFLOW 1.2 — Fast AI Creator Studio</title>
 <meta name="description" content="FRAGFLOW — единая студия для создания контента, общения и управления проектами.">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://unpkg.com/@ffmpeg/ffmpeg@0.11.6/dist/ffmpeg.min.js"></script>
+
 <style>
 :root{--bg:#F3F8FF;--card:#fff;--blue:#287FE5;--blue2:#69B8FF;--soft:#E9F3FF;--text:#172B45;--muted:#71849B;--border:#DFEAF5;--green:#16A36A;--red:#D95353;--shadow:0 8px 30px #173e6509}
 *{box-sizing:border-box}html,body{margin:0;width:100%;max-width:100%;overflow-x:hidden}#app,main,.card,.grid,.grid3{min-width:0;max-width:100%}img,video,canvas{max-width:100%}
@@ -536,6 +536,8 @@ let editSelectedFiles=[];
 let editPreviewUrls=[];
 let ffmpegInstance=null;
 let ffmpegLoading=null;
+let ffmpegBlobUrls=[];
+let editAudioFile=null;
 let videoOutputUrl=null;
 
 const proPages=["autoedit","analytics","team"];
@@ -966,19 +968,30 @@ function renderAutoEdit(){
  <div class="card hero">
   <span class="tag pro-label">FRAGFLOW PRO STUDIO</span>
   <h2>🎬 AI Auto Edit Studio</h2>
-  <p class="muted">Создай монтажный план для игрового ролика, клипа или короткого видео.</p>
-  <div class="badge-row"><span class="tag">Монтажный план</span><span class="tag">PRO Prompt</span><span class="tag">Экспорт JSON</span></div>
+  <p class="muted">Собери ролик из видео и фотографий, добавь музыку и подготовь субтитры.</p>
+  <div class="badge-row"><span class="tag">Видео + фото</span><span class="tag">Музыка</span><span class="tag">MP4 / WebM</span><span class="tag">SRT</span></div>
  </div>
-
  <div class="grid" style="margin-top:15px">
   <div class="card">
    <h2>1. Материалы</h2>
-   <label>Добавь видео или изображения</label>
+   <label>Видео и фотографии</label>
    <input id="editFiles" type="file" accept="video/*,image/*" multiple style="display:none">
-   <div class="actions"><button class="btn secondary" type="button" id="chooseEditVideo">🎞 Добавить видео</button><button class="btn secondary" type="button" id="chooseEditPhoto">🖼 Добавить фото</button></div>
-   <div id="editFileList" class="file-list" style="margin-top:10px">Файлы ещё не выбраны. Добавь видео или фото.</div><div id="editFilePreviews" class="file-preview-grid"></div>
+   <div class="actions">
+    <button class="btn secondary" type="button" id="chooseEditVideo">🎞 Добавить видео</button>
+    <button class="btn secondary" type="button" id="chooseEditPhoto">🖼 Добавить фото</button>
+   </div>
+   <div id="editFileList" class="file-list" style="margin-top:10px">Файлы ещё не выбраны. Добавь видео или фото.</div>
+   <div id="editFilePreviews" class="file-preview-grid"></div>
+   <div class="divider"></div>
+   <label>Музыка или звуковая дорожка (необязательно)</label>
+   <input id="editAudio" type="file" accept="audio/*" style="display:none">
+   <div class="actions">
+    <button class="btn secondary" type="button" id="chooseEditAudio">🎵 Добавить музыку</button>
+    <button class="btn ghost" type="button" id="removeEditAudio" disabled>Убрать</button>
+   </div>
+   <div id="editAudioInfo" class="notice">Музыку можно добавить отдельным аудиофайлом. Она будет подогнана под длительность ролика.</div>
    <label>Опиши желаемый ролик</label>
-   <textarea id="editBrief" maxlength="1200" placeholder="Например: динамичная нарезка лучших моментов PUBG Mobile, быстрые переходы и сильный финал."></textarea>
+   <textarea id="editBrief" maxlength="1200" placeholder="Например: динамичная нарезка лучших моментов, быстрый темп, акцент на самых ярких кадрах и сильный финал."></textarea>
    <label>Стиль монтажа</label>
    <select id="editStyle">
     <option>Динамичный игровой</option>
@@ -1001,9 +1014,11 @@ function renderAutoEdit(){
     <option value="16:9">Горизонтальный 16:9</option>
     <option value="1:1">Квадратный 1:1</option>
    </select>
+   <label>Субтитры вручную — каждая строка станет отдельным фрагментом</label>
+   <textarea id="editCaptions" maxlength="3000" placeholder="Первый текст на экране…&#10;Следующая фраза…&#10;Финальная мысль…"></textarea>
+   <button class="btn secondary full" type="button" id="exportEditSubtitles">⇩ Скачать субтитры .SRT</button>
    <button class="btn full" id="generateEditPlan">✨ Создать монтажный план</button>
   </div>
-
   <div class="card">
    <h2>2. PRO Prompt Assistant</h2>
    <label>Тема ролика</label>
@@ -1033,36 +1048,50 @@ function renderAutoEdit(){
    <div id="promptResult"></div>
   </div>
  </div>
-
  <div class="card" style="margin-top:15px">
   <h2>3. Результат монтажа</h2>
-  <div id="editPlanResult"><p class="muted">Сначала добавь материалы и создай монтажный план.</p></div>
+  <div id="editPlanResult"><p class="muted">Добавь материалы и создай монтажный план.</p></div>
  </div>
  <div class="card" style="margin-top:15px">
-  <span class="tag pro-label">VIDEO STUDIO 3.5</span>
+  <span class="tag pro-label">VIDEO STUDIO</span>
   <h2 style="margin-top:12px">🎬 Создание готового видео</h2>
-  <p class="muted">Собери выбранные видеоклипы прямо в браузере. Если MP4-движок недоступен на GitHub Pages, используем совместимый экспорт WebM.</p>
-  <div class="notice">Экспорт поддерживает короткие видеоклипы без музыки и переходов. В режиме совместимости файл сохраняется в WebM. Фото пока используются только как материалы проекта.</div>
-  <button class="btn full" id="renderMP4" style="background:#16A36A">🎬 Создать видео</button>
+  <p class="muted">MP4 создаётся локально в браузере. Видеофайлы и музыка не загружаются на сервер.</p>
+  <div class="notice">Поддерживаются короткие последовательности из видео и фотографий, отдельная музыкальная дорожка и вертикальный, горизонтальный или квадратный формат. На телефоне экспорт может занять несколько минут.</div>
+  <button class="btn full" id="renderMP4" style="background:#147A59">🎬 Создать видео</button>
   <div id="videoRenderResult"></div>
  </div>`;
-
  const picker=$("editFiles");
  $("chooseEditVideo").onclick=()=>{picker.value="";picker.accept="video/*";picker.click()};
  $("chooseEditPhoto").onclick=()=>{picker.value="";picker.accept="image/*";picker.click()};
  picker.onchange=()=>{
   const incoming=[...picker.files];
   for(const file of incoming){
-   if(!editSelectedFiles.some(x=>x.name===file.name&&x.size===file.size&&x.lastModified===file.lastModified))editSelectedFiles.push(file);
+   if(!file.type.startsWith("video/")&&!file.type.startsWith("image/")){toast("Поддерживаются только видео и изображения");continue}
+   if(file.size>80*1024*1024){toast("Один файл не должен превышать 80 МБ");continue}
+   if(editSelectedFiles.some(x=>x.name===file.name&&x.size===file.size&&x.lastModified===file.lastModified))continue;
+   const total=editSelectedFiles.reduce((n,f)=>n+f.size,0)+file.size;
+   if(total>140*1024*1024){toast("Общий размер материалов ограничен 140 МБ для стабильной работы на телефоне");break}
+   editSelectedFiles.push(file);
   }
-  try{const transfer=new DataTransfer();editSelectedFiles.forEach(f=>transfer.items.add(f));picker.files=transfer.files}catch(_){/* selected files remain in app memory */}
+  try{const transfer=new DataTransfer();editSelectedFiles.forEach(f=>transfer.items.add(f));picker.files=transfer.files}catch(_){}
   renderEditFileList();
  };
+ const audioPicker=$("editAudio");
+ $("chooseEditAudio").onclick=()=>{audioPicker.value="";audioPicker.click()};
+ audioPicker.onchange=()=>{
+  const file=audioPicker.files?.[0];
+  if(!file)return;
+  if(!file.type.startsWith("audio/")){toast("Выбери аудиофайл");audioPicker.value="";return}
+  if(file.size>30*1024*1024){toast("Аудиофайл не должен превышать 30 МБ");audioPicker.value="";return}
+  editAudioFile=file;renderEditAudioInfo();
+ };
+ $("removeEditAudio").onclick=()=>{editAudioFile=null;audioPicker.value="";renderEditAudioInfo()};
+ renderEditAudioInfo();
  $("generateEditPlan").onclick=generateEditPlan;
  $("createEditPrompt").onclick=createEditPrompt;
+ $("exportEditSubtitles").onclick=exportEditSubtitles;
  $("renderMP4").onclick=renderVideoMP4;
 }
-
 
 function renderEditFileList(){
  const list=$("editFileList"),previews=$("editFilePreviews");if(!list||!previews)return;
@@ -1077,27 +1106,39 @@ function renderEditFileList(){
 }
 
 async function loadVideoEngine(){
- if(typeof SharedArrayBuffer==="undefined"){
-  throw new Error("SAB_UNAVAILABLE: На GitHub Pages браузер не предоставляет SharedArrayBuffer. Будет использован совместимый экспорт WebM.");
- }
  if(ffmpegInstance)return ffmpegInstance;
  if(ffmpegLoading)return ffmpegLoading;
  ffmpegLoading=(async()=>{
-  if(!window.FFmpeg||!window.FFmpeg.createFFmpeg){
-   throw new Error("Видеодвижок не загрузился. Обнови страницу и проверь интернет.");
+  const wrapperBase="https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd";
+  const coreBase="https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd";
+  const fetchBlob=async(url,type,transform)=>{
+   const response=await fetch(url,{mode:"cors"});
+   if(!response.ok)throw new Error("Не удалось загрузить видеодвижок ("+response.status+").");
+   let body=type==="text/javascript"?await response.text():await response.arrayBuffer();
+   if(transform)body=transform(body);
+   const blobUrl=URL.createObjectURL(new Blob([body],{type}));
+   ffmpegBlobUrls.push(blobUrl);
+   return blobUrl;
+  };
+  const workerLoadURL=await fetchBlob(wrapperBase+"/814.ffmpeg.js","text/javascript");
+  if(!window.FFmpegWASM?.FFmpeg){
+   const marker="new URL(e.p+e.u(814),e.b)";
+   const wrapperURL=await fetchBlob(wrapperBase+"/ffmpeg.js","text/javascript",source=>{
+    if(!source.includes(marker))throw new Error("Обновился загрузчик FFmpeg. Нужна проверка новой версии.");
+    return source.replace(marker,"r.workerLoadURL");
+   });
+   await import(wrapperURL);
   }
-  const engine=window.FFmpeg.createFFmpeg({
-   log:false,
-   corePath:"https://unpkg.com/@ffmpeg/core@0.11.0/dist/ffmpeg-core.js",
-   progress:({ratio})=>{
-    const bar=$("videoProgress");
-    if(bar){
-     const pct=Math.max(0,Math.min(100,Math.round((ratio||0)*100)));
-     bar.style.width=pct+"%";
-    }
-   }
+  const FFmpegClass=window.FFmpegWASM?.FFmpeg;
+  if(!FFmpegClass)throw new Error("Не удалось запустить интерфейс FFmpeg.");
+  const coreURL=await fetchBlob(coreBase+"/ffmpeg-core.js","text/javascript");
+  const wasmURL=await fetchBlob(coreBase+"/ffmpeg-core.wasm","application/wasm");
+  const engine=new FFmpegClass();
+  engine.on("progress",({progress})=>{
+   const bar=$("videoProgress");
+   if(bar)bar.style.width=Math.max(0,Math.min(100,Math.round((progress||0)*100)))+"%";
   });
-  await engine.load();
+  await engine.load({workerLoadURL,coreURL,wasmURL});
   ffmpegInstance=engine;
   return engine;
  })();
@@ -1105,250 +1146,205 @@ async function loadVideoEngine(){
  finally{ffmpegLoading=null}
 }
 
-function ffmpegRemove(engine,name){
- try{engine.FS("unlink",name)}catch(e){}
+async function ffmpegRemove(engine,name){
+ try{await engine.deleteFile(name)}catch(e){}
 }
 
-async function renderVideoWebM(files,duration,width,height,result,button){
- if(!window.MediaRecorder)throw new Error("Этот браузер не поддерживает резервный экспорт видео. Попробуй обновлённый Chrome.");
- const canvas=document.createElement("canvas");
- canvas.width=width;canvas.height=height;
- const ctx=canvas.getContext("2d");
- if(!ctx||!canvas.captureStream)throw new Error("Браузер не поддерживает захват видео с холста.");
+async function renderVideoWebM(files,duration,width,height,result,button,audioFile=null){
+ if(!window.MediaRecorder)throw new Error("Этот браузер не поддерживает резервный экспорт видео.");
+ const canvas=document.createElement("canvas");canvas.width=width;canvas.height=height;
+ const ctx=canvas.getContext("2d");if(!ctx||!canvas.captureStream)throw new Error("Браузер не поддерживает захват видео с холста.");
  const stream=canvas.captureStream(30);
+ const video=document.createElement("video");video.muted=true;video.playsInline=true;video.preload="auto";video.loop=true;
+ let activeImage=null,audioContext=null,audioElement=null,audioUrl=null,raf=0,draw=true,recorder=null;
+ const drawCover=source=>{
+  const vw=source.videoWidth||source.naturalWidth||width,vh=source.videoHeight||source.naturalHeight||height;
+  if(!vw||!vh)return;
+  const scale=Math.max(width/vw,height/vh),sw=width/scale,sh=height/scale;
+  ctx.drawImage(source,(vw-sw)/2,(vh-sh)/2,sw,sh,0,0,width,height);
+ };
+ const drawFrame=()=>{
+  if(!draw)return;
+  ctx.fillStyle="#0B1423";ctx.fillRect(0,0,width,height);
+  if(activeImage&&activeImage.complete)drawCover(activeImage);
+  else if(video.readyState>=2)drawCover(video);
+  raf=requestAnimationFrame(drawFrame);
+ };
+ const waitFor=seconds=>new Promise(resolve=>{
+  const started=performance.now();
+  const tick=()=>{if((performance.now()-started)/1000>=seconds){resolve();return}requestAnimationFrame(tick)};
+  requestAnimationFrame(tick);
+ });
  const mimeCandidates=["video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"];
  const mimeType=mimeCandidates.find(t=>MediaRecorder.isTypeSupported(t))||"";
- let recorder;
- try{recorder=new MediaRecorder(stream,mimeType?{mimeType}:undefined)}catch(e){stream.getTracks().forEach(t=>t.stop());throw new Error("Не удалось запустить резервный видеорекордер: "+e.message)}
  const chunks=[];
  const stopped=new Promise((resolve,reject)=>{
+  try{recorder=new MediaRecorder(stream,mimeType?{mimeType}:undefined)}catch(e){reject(e);return}
   recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
   recorder.onerror=()=>reject(new Error("Ошибка записи WebM"));
   recorder.onstop=()=>resolve(new Blob(chunks,{type:recorder.mimeType||"video/webm"}));
  });
- const video=document.createElement("video");
- video.muted=true;video.playsInline=true;video.preload="auto";
- let raf=0,draw=true;
- const drawFrame=()=>{
-  if(!draw)return;
-  if(video.readyState>=2){
-   const vw=video.videoWidth||width,vh=video.videoHeight||height;
-   const scale=Math.max(width/vw,height/vh),sw=width/scale,sh=height/scale;
-   ctx.fillStyle="#000";ctx.fillRect(0,0,width,height);
-   ctx.drawImage(video,(vw-sw)/2,(vh-sh)/2,sw,sh,0,0,width,height);
-  }
-  raf=requestAnimationFrame(drawFrame);
- };
- recorder.start(250);drawFrame();
  try{
+  if(audioFile){
+   const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+   if(!AudioContextClass)throw new Error("В этом браузере нельзя добавить аудиодорожку в WebM.");
+   audioContext=new AudioContextClass();
+   audioElement=new Audio();audioElement.loop=true;audioUrl=URL.createObjectURL(audioFile);audioElement.src=audioUrl;
+   const source=audioContext.createMediaElementSource(audioElement);
+   const destination=audioContext.createMediaStreamDestination();
+   source.connect(destination);
+   destination.stream.getAudioTracks().forEach(track=>stream.addTrack(track));
+   await audioContext.resume();await audioElement.play();
+  }
+  recorder.start(250);drawFrame();
   const perClip=Math.max(1,duration/files.length);
   for(let i=0;i<files.length;i++){
-   result.innerHTML=`<div class="notice">Резервный экспорт WebM: клип ${i+1} из ${files.length}...</div>`;
-   const url=URL.createObjectURL(files[i]);
-   video.src=url;
-   try{
-    await new Promise((resolve,reject)=>{
-     video.onloadedmetadata=()=>resolve();
-     video.onerror=()=>reject(new Error("Не удалось прочитать клип: "+files[i].name));
-     video.load();
-    });
-   }catch(readErr){URL.revokeObjectURL(url);throw readErr}
-   const playPromise=video.play();
-   if(playPromise&&playPromise.then)await playPromise;
-   await new Promise(resolve=>{
-    const limit=Math.min(perClip,Number.isFinite(video.duration)?video.duration:perClip);
-    const started=performance.now();
-    const tick=()=>{
-     if(video.ended||video.paused||((performance.now()-started)/1000)>=limit){video.pause();resolve();return}
-     requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
-   });
-   video.pause();video.removeAttribute("src");video.load();URL.revokeObjectURL(url);
+   const file=files[i];
+   result.innerHTML=`<div class="notice">Резервный экспорт WebM: материал ${i+1} из ${files.length}...</div>`;
+   if(file.type.startsWith("image/")){
+    const url=URL.createObjectURL(file),img=new Image();
+    await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(new Error("Не удалось прочитать изображение: "+file.name));img.src=url});
+    video.pause();activeImage=img;await waitFor(perClip);activeImage=null;URL.revokeObjectURL(url);
+   }else{
+    const url=URL.createObjectURL(file);video.src=url;
+    await new Promise((resolve,reject)=>{video.onloadedmetadata=resolve;video.onerror=()=>reject(new Error("Не удалось прочитать видео: "+file.name));video.load()});
+    const playPromise=video.play();if(playPromise?.then)await playPromise;
+    await waitFor(perClip);video.pause();video.removeAttribute("src");video.load();URL.revokeObjectURL(url);
+   }
   }
   draw=false;cancelAnimationFrame(raf);recorder.stop();
-  const blob=await stopped;
-  if(!blob.size)throw new Error("Получился пустой файл. Попробуй другой короткий клип.");
+  const blob=await stopped;if(!blob.size)throw new Error("Получился пустой файл.");
   if(videoOutputUrl)URL.revokeObjectURL(videoOutputUrl);
   videoOutputUrl=URL.createObjectURL(blob);
-  result.innerHTML=`<div class="notice success"><b>Видео создано в совместимом формате WebM</b><p>Размер: ${(blob.size/1024/1024).toFixed(1)} MB</p><p>Примечание: резервный режим не добавляет звук.</p></div><video controls playsinline style="width:100%;max-height:450px;border-radius:14px;background:#111"><source src="${videoOutputUrl}" type="video/webm"></video><button class="btn full" id="downloadFinalVideo">⬇ Скачать готовое видео</button>`;
+  result.innerHTML=`<div class="notice success"><b>Видео создано в WebM</b><p>${files.length} материалов · ${audioFile?"музыка добавлена":"без отдельной музыки"} · ${width}×${height}</p><p>Размер: ${(blob.size/1024/1024).toFixed(1)} МБ</p></div><video controls playsinline style="width:100%;max-height:450px;border-radius:14px;background:#111"><source src="${videoOutputUrl}" type="video/webm"></video><button class="btn full" id="downloadFinalVideo">⬇ Скачать готовое видео</button>`;
   $("downloadFinalVideo").onclick=()=>{const a=document.createElement("a");a.href=videoOutputUrl;a.download="FRAGFLOW-video.webm";document.body.appendChild(a);a.click();a.remove()};
   addXP(10);toast("WebM создано · +10 XP");
  }catch(e){
   draw=false;cancelAnimationFrame(raf);
-  if(recorder.state!=="inactive")recorder.stop();
+  if(recorder&&recorder.state!=="inactive")recorder.stop();
   await stopped.catch(()=>{});
   throw e;
- }finally{stream.getTracks().forEach(t=>t.stop());video.pause();video.removeAttribute("src");}
+ }finally{
+  stream.getTracks().forEach(t=>t.stop());video.pause();video.removeAttribute("src");
+  if(audioElement)audioElement.pause();
+  if(audioUrl)URL.revokeObjectURL(audioUrl);
+  if(audioContext)await audioContext.close().catch(()=>{});
+ }
 }
 
 async function renderVideoMP4(){
  if(!isPro())return toast("Нужна подписка PRO");
- const files=[...editSelectedFiles].filter(f=>f.type.startsWith("video/"));
- if(!files.length)return toast("Добавь хотя бы одно видео");
- if(files.length>3)return toast("Для первой версии доступно максимум 3 видеоклипа");
- const duration=Number($("editDuration").value)||15;
- const format=$("editFormat").value;
+ const files=[...editSelectedFiles].filter(f=>f.type.startsWith("video/")||f.type.startsWith("image/"));
+ if(!files.length)return toast("Добавь хотя бы одно видео или фото");
+ if(files.length>6)return toast("Для стабильного экспорта выбери не больше 6 материалов");
+ const totalBytes=files.reduce((n,f)=>n+f.size,0);
+ if(totalBytes>140*1024*1024)return toast("Общий размер материалов не должен превышать 140 МБ");
+ const audioFile=editAudioFile;
+ if(audioFile&&audioFile.size>30*1024*1024)return toast("Аудиофайл слишком большой");
+ const duration=Number($("editDuration").value)||15,format=$("editFormat").value;
  const sizes={"9:16":[720,1280],"16:9":[1280,720],"1:1":[720,720]};
  const [width,height]=sizes[format]||sizes["9:16"];
  const button=$("renderMP4"),result=$("videoRenderResult");
- button.disabled=true;
- button.textContent="Подготовка...";
- result.innerHTML='<div class="notice">Загрузка видеодвижка. Не закрывай страницу...<div class="progress"><span id="videoProgress" style="width:0%"></span></div></div>';
- let engine=null;
- const tempNames=[];
+ button.disabled=true;button.textContent="Подготовка...";
+ result.innerHTML='<div class="notice">Загружаем однопоточный видеодвижок. Первый запуск может занять немного времени...<div class="progress"><span id="videoProgress" style="width:0%"></span></div></div>';
+ let engine=null;const tempNames=[];
  const runId=Date.now().toString(36)+Math.random().toString(36).slice(2,7);
  try{
-  if(typeof SharedArrayBuffer==="undefined"){
-   await renderVideoWebM(files,duration,width,height,result,button);
-   return;
-  }
   engine=await loadVideoEngine();
-  result.innerHTML='<div class="notice">Подготавливаем клипы...<div class="progress"><span id="videoProgress" style="width:0%"></span></div></div>';
-  const clipNames=[];
-  let remaining=duration;
-  const base=Math.floor(duration/files.length);
+  result.innerHTML='<div class="notice">Подготавливаем материалы...<div class="progress"><span id="videoProgress" style="width:0%"></span></div></div>';
+  const clipNames=[];let remaining=duration;const base=Math.floor(duration/files.length);
+  const filter=`scale=${width}:${height}:force_original_aspect_ratio=increase,crop=${width}:${height},setsar=1,fps=30,format=yuv420p`;
   for(let i=0;i<files.length;i++){
-   const inputName=`ff_${runId}_input_${i}.bin`;
-   const outputName=`ff_${runId}_clip_${i}.mp4`;
+   const file=files[i],isImage=file.type.startsWith("image/");
+   const ext=(file.name.split(".").pop()|| (isImage?"jpg":"mp4")).toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,8)||"dat";
+   const inputName=`ff_${runId}_input_${i}.${ext}`,outputName=`ff_${runId}_clip_${i}.mp4`;
    tempNames.push(inputName,outputName);
-   ffmpegRemove(engine,inputName);
-   ffmpegRemove(engine,outputName);
-   const clipDuration=i===files.length-1?remaining:base;
-   remaining-=clipDuration;
-   result.querySelector(".notice").firstChild.textContent="Обрабатываем клип "+(i+1)+" из "+files.length+"... ";
-   const file=files[i];
-   if(!file||!file.size)throw new Error("Пустой или недоступный файл клипа №"+(i+1));
-   const fileBuffer=await file.arrayBuffer();
-   if(!fileBuffer||fileBuffer.byteLength!==file.size)throw new Error("Не удалось полностью прочитать файл: "+file.name);
-   engine.FS("writeFile",inputName,new Uint8Array(fileBuffer));
-   await engine.run(
-    "-i",inputName,
-    "-t",String(Math.max(1,clipDuration)),
-    "-vf",`scale=${width}:${height}:force_original_aspect_ratio=increase,crop=${width}:${height},setsar=1,fps=30,format=yuv420p`,
-    "-an","-c:v","libx264","-preset","ultrafast","-crf","28","-pix_fmt","yuv420p",
-    outputName
-   );
-   ffmpegRemove(engine,inputName);
+   const clipDuration=i===files.length-1?remaining:base;remaining-=clipDuration;
+   const notice=result.querySelector(".notice");if(notice)notice.firstChild.textContent="Обрабатываем материал "+(i+1)+" из "+files.length+"... ";
+   const buffer=await file.arrayBuffer();
+   if(!buffer||buffer.byteLength!==file.size)throw new Error("Не удалось полностью прочитать файл: "+file.name);
+   await engine.writeFile(inputName,new Uint8Array(buffer));
+   const args=isImage
+    ?["-loop","1","-framerate","30","-i",inputName,"-t",String(Math.max(1,clipDuration)),"-vf",filter,"-c:v","libx264","-preset","ultrafast","-crf","28","-pix_fmt","yuv420p","-an",outputName]
+    :["-i",inputName,"-t",String(Math.max(1,clipDuration)),"-vf",filter,"-c:v","libx264","-preset","ultrafast","-crf","28","-pix_fmt","yuv420p","-an",outputName];
+   await engine.exec(args);
+   await ffmpegRemove(engine,inputName);
    clipNames.push(outputName);
   }
   const concatName=`ff_${runId}_concat.txt`,finalName=`ff_${runId}_final.mp4`;
   tempNames.push(concatName,finalName);
-  ffmpegRemove(engine,concatName);
-  ffmpegRemove(engine,finalName);
   const concatText=clipNames.map(name=>"file '"+name+"'").join("\n");
-  engine.FS("writeFile",concatName,new TextEncoder().encode(concatText));
-  result.innerHTML='<div class="notice">Объединяем клипы и создаём MP4...<div class="progress"><span id="videoProgress" style="width:0%"></span></div></div>';
-  await engine.run(
-   "-f","concat","-safe","0","-i",concatName,
-   "-c:v","libx264","-preset","ultrafast","-crf","28",
-   "-pix_fmt","yuv420p","-movflags","+faststart",finalName
-  );
-  const data=engine.FS("readFile",finalName);
-  const blob=new Blob([data],{type:"video/mp4"});
-  if(!blob.size)throw new Error("Получился пустой видеофайл. Попробуй другой клип.");
+  await engine.writeFile(concatName,new TextEncoder().encode(concatText));
+  result.innerHTML='<div class="notice">Собираем итоговое видео...<div class="progress"><span id="videoProgress" style="width:0%"></span></div></div>';
+  await engine.exec(["-f","concat","-safe","0","-i",concatName,"-c:v","libx264","-preset","ultrafast","-crf","28","-pix_fmt","yuv420p","-movflags","+faststart",finalName]);
+  let outputName=finalName;
+  if(audioFile){
+   const audioExt=(audioFile.name.split(".").pop()||"mp3").toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,8)||"mp3";
+   const audioName=`ff_${runId}_music.${audioExt}`,muxName=`ff_${runId}_with_audio.mp4`;
+   tempNames.push(audioName,muxName);
+   await engine.writeFile(audioName,new Uint8Array(await audioFile.arrayBuffer()));
+   result.innerHTML='<div class="notice">Добавляем музыкальную дорожку...</div>';
+   await engine.exec(["-i",finalName,"-stream_loop","-1","-i",audioName,"-map","0:v:0","-map","1:a:0","-c:v","copy","-c:a","aac","-b:a","160k","-t",String(duration),"-shortest","-movflags","+faststart",muxName]);
+   outputName=muxName;
+  }
+  const data=await engine.readFile(outputName);
+  const blob=new Blob([data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength)],{type:"video/mp4"});
+  if(!blob.size)throw new Error("Получился пустой видеофайл.");
   if(videoOutputUrl)URL.revokeObjectURL(videoOutputUrl);
   videoOutputUrl=URL.createObjectURL(blob);
-  result.innerHTML=`
-   <div class="notice success">
-    <b>🎬 Видео создано!</b>
-    <p>MP4 · ${format} · ${width}×${height}</p>
-    <p>Размер: ${(blob.size/1024/1024).toFixed(1)} MB</p>
-   </div>
-   <video controls playsinline style="width:100%;max-height:450px;border-radius:14px;background:#111">
-    <source src="${videoOutputUrl}" type="video/mp4">
-   </video>
-   <button class="btn full" id="downloadFinalVideo">⬇ Скачать готовое видео</button>`;
-  $("downloadFinalVideo").onclick=()=>{
-   const a=document.createElement("a");
-   a.href=videoOutputUrl;
-   a.download="FRAGFLOW-video.mp4";
-   document.body.appendChild(a);
-   a.click();
-   a.remove();
-  };
-  addXP(10);
-  toast("MP4 создано · +10 XP");
+  result.innerHTML=`<div class="notice success"><b>🎬 MP4 готово!</b><p>${format} · ${width}×${height} · ${files.length} материалов</p><p>${audioFile?"Музыкальная дорожка добавлена":"Без отдельной музыки"} · ${(blob.size/1024/1024).toFixed(1)} МБ</p></div><video controls playsinline style="width:100%;max-height:450px;border-radius:14px;background:#111"><source src="${videoOutputUrl}" type="video/mp4"></video><button class="btn full" id="downloadFinalVideo">⬇ Скачать готовое видео</button>`;
+  $("downloadFinalVideo").onclick=()=>{const a=document.createElement("a");a.href=videoOutputUrl;a.download="FRAGFLOW-video.mp4";document.body.appendChild(a);a.click();a.remove()};
+  addXP(10);toast("MP4 создано · +10 XP");
  }catch(error){
   console.error("FRAGFLOW MP4:",error);
-  const message=error.message||"Ошибка обработки";
-  if(/read|decode|invalid data|moov atom|не удалось прочитать|unsupported/i.test(message)){
-   try{
-    result.innerHTML='<div class="notice">MP4 не смог обработать один из файлов. Запускаем резервный экспорт WebM...</div>';
-    await renderVideoWebM(files,duration,width,height,result,button);
-   }catch(fallbackError){result.innerHTML=`<div class="notice error"><b>Не удалось обработать клип</b><p>${esc(message)}</p><p>Резервный экспорт: ${esc(fallbackError.message||"ошибка")}</p></div>`}
-  }else{
-   result.innerHTML=`<div class="notice error"><b>Не удалось создать MP4</b><p>${esc(message)}</p><p>Проверь формат и размер клипа. Повторный экспорт теперь использует отдельные временные имена.</p></div>`;
+  const message=error?.message||String(error)||"Ошибка обработки";
+  try{
+   result.innerHTML='<div class="notice">MP4-движок не завершил экспорт. Пробуем резервный WebM...</div>';
+   await renderVideoWebM(files,duration,width,height,result,button,audioFile);
+  }catch(fallbackError){
+   result.innerHTML=`<div class="notice error"><b>Не удалось создать видео</b><p>MP4: ${esc(message)}</p><p>WebM: ${esc(fallbackError?.message||String(fallbackError))}</p></div>`;
   }
  }finally{
-  if(engine)tempNames.forEach(name=>ffmpegRemove(engine,name));
-  button.disabled=false;
-  button.textContent="🎬 Создать видео";
+  if(engine)for(const name of tempNames)await ffmpegRemove(engine,name);
+  button.disabled=false;button.textContent="🎬 Создать видео";
  }
 }
 
 function generateEditPlan(){
  if(!isPro())return toast("Нужна подписка PRO");
- const files=[...editSelectedFiles];
- const brief=$("editBrief").value.trim();
- const style=$("editStyle").value;
- const duration=Number($("editDuration").value);
- const format=$("editFormat").value;
-
+ const files=[...editSelectedFiles],brief=$("editBrief").value.trim();
+ const style=$("editStyle").value,duration=Number($("editDuration").value),format=$("editFormat").value;
  if(!files.length)return toast("Сначала добавь материалы");
  if(!brief)return toast("Опиши желаемый монтаж");
-
- const seconds=Math.max(1,Math.floor(duration/files.length));
- let remaining=duration;
-
+ const seconds=Math.max(1,Math.floor(duration/files.length));let remaining=duration;
  const clips=files.map((file,index)=>{
-  const time=index===files.length-1?remaining:seconds;
-  remaining-=time;
-  return {
-   number:index+1,
-   name:file.name,
-   type:file.type.startsWith("video")?"Видео":"Изображение",
-   duration:time,
-   transition:index===0?"Начало":"Плавный переход",
-   effect:style==="Динамичный игровой"?"Быстрая смена кадров":"По стилю ролика"
-  };
+  const time=index===files.length-1?remaining:seconds;remaining-=time;
+  return {number:index+1,name:file.name,type:file.type.startsWith("video")?"Видео":"Изображение",duration:time,transition:index===0?"Начало":"Плавный переход",effect:style==="Динамичный игровой"?"Быстрая смена кадров":"По стилю ролика"};
  });
-
- lastEditPlan={
-  title:"Монтажный план FRAGFLOW",
-  brief,style,duration,format,clips,
-  createdAt:new Date().toISOString()
- };
-
+ const subtitleLines=($("editCaptions")?.value||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+ const subtitles=subtitleLines.map((text,index)=>({number:index+1,start:Math.round(index*duration/subtitleLines.length*1000)/1000,end:Math.round((index+1)*duration/subtitleLines.length*1000)/1000,text}));
+ lastEditPlan={title:"Монтажный план FRAGFLOW",brief,style,duration,format,clips,soundtrack:editAudioFile?.name||null,subtitles,createdAt:new Date().toISOString()};
  $("editPlanResult").innerHTML=`
- <div class="notice success">
-  <b>Монтажный план создан</b>
-  <p>Стиль: ${esc(style)} · Длительность: ${duration} сек. · Формат: ${esc(format)}</p>
-  <p>${esc(brief)}</p>
- </div>
- ${clips.map(c=>`
-  <div class="item">
-   <b>Кадр ${c.number}: ${esc(c.name)}</b>
-   <p>${c.type} · ${c.duration} сек. · ${esc(c.transition)}</p>
-   <span class="tag">${esc(c.effect)}</span>
-  </div>`).join("")}
- <div class="actions">
-  <button class="btn" id="saveEditPlan">Сохранить в проекты</button>
-  <button class="btn secondary" id="exportEditPlan">Экспорт JSON</button>
- </div>`;
+ <div class="notice success"><b>Монтажный план создан</b><p>Стиль: ${esc(style)} · Длительность: ${duration} сек. · Формат: ${esc(format)}</p><p>${esc(brief)}</p><p>${editAudioFile?"Музыка: "+esc(editAudioFile.name):"Музыка не выбрана"}</p></div>
+ ${clips.map(c=>`<div class="item"><b>Кадр ${c.number}: ${esc(c.name)}</b><p>${c.type} · ${c.duration} сек. · ${esc(c.transition)}</p><span class="tag">${esc(c.effect)}</span></div>`).join("")}
+ ${subtitles.length?`<div class="notice"><b>Субтитры: ${subtitles.length} фрагментов</b><p>Их можно скачать отдельным файлом .SRT.</p></div>`:""}
+ <div class="actions"><button class="btn" id="saveEditPlan">Сохранить в проекты</button><button class="btn secondary" id="exportEditPlan">Экспорт JSON</button></div>`;
+ $("saveEditPlan").onclick=async()=>{try{await saveItem("project","Auto Edit — "+new Date().toLocaleDateString("ru-RU"),JSON.stringify(lastEditPlan,null,2))}catch(e){toast("Ошибка: "+e.message)}};
+ $("exportEditPlan").onclick=()=>{const blob=new Blob([JSON.stringify(lastEditPlan,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="fragflow-edit-plan.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast("План подготовлен к экспорту")};
+}
 
- $("saveEditPlan").onclick=async()=>{
-  try{
-   await saveItem("project","Auto Edit — "+new Date().toLocaleDateString("ru-RU"),JSON.stringify(lastEditPlan,null,2));
-  }catch(e){toast("Ошибка: "+e.message)}
- };
- $("exportEditPlan").onclick=()=>{
-  const blob=new Blob([JSON.stringify(lastEditPlan,null,2)],{type:"application/json"});
-  const url=URL.createObjectURL(blob),a=document.createElement("a");
-  a.href=url;a.download="fragflow-edit-plan.json";a.click();
-  setTimeout(()=>URL.revokeObjectURL(url),1000);
-  toast("План подготовлен к экспорту");
- };
+function formatSrtTime(seconds){
+ const total=Math.max(0,Math.round(seconds*1000)),hours=Math.floor(total/3600000),minutes=Math.floor((total%3600000)/60000),secs=Math.floor((total%60000)/1000),ms=total%1000;
+ return String(hours).padStart(2,"0")+":"+String(minutes).padStart(2,"0")+":"+String(secs).padStart(2,"0")+","+String(ms).padStart(3,"0");
+}
+function exportEditSubtitles(){
+ const lines=($("editCaptions")?.value||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+ if(!lines.length)return toast("Добавь хотя бы одну строку субтитров");
+ const duration=Number($("editDuration")?.value)||15,step=duration/lines.length;
+ const srt=lines.map((line,index)=>(index+1)+"\n"+formatSrtTime(index*step)+" --> "+formatSrtTime((index+1)*step)+"\n"+line).join("\n\n");
+ const blob=new Blob(["\\uFEFF"+srt],{type:"application/x-subrip;charset=utf-8"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="FRAGFLOW-subtitles.srt";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ toast("Файл субтитров .SRT подготовлен");
 }
 
 function createEditPrompt(){
@@ -1360,6 +1356,7 @@ function createEditPrompt(){
  const platform=$("promptPlatform").value;
  const files=[...editSelectedFiles];
  const materialText=files.length?files.map(f=>f.name).join(", "):"Материалы будут добавлены отдельно";
+  const soundtrackText=editAudioFile?editAudioFile.name:"Музыка не выбрана";
 
  const prompt=`Создай подробный план монтажа короткого видеоролика.
 
@@ -1368,6 +1365,8 @@ function createEditPrompt(){
 ЦЕЛЬ: ${goal}
 НАСТРОЕНИЕ: ${mood}
 МАТЕРИАЛЫ: ${materialText}
+МУЗЫКА: ${soundtrackText}
+СУБТИТРЫ: ${$("editCaptions")?.value.trim()||"Предложи короткие фразы и места для них"}
 
 ТРЕБОВАНИЯ:
 1. Начни с сильного визуального момента.
@@ -1379,6 +1378,7 @@ function createEditPrompt(){
 7. Предложи подходящий музыкальный ритм без использования чужих защищённых материалов.
 8. Подготовь короткий финальный призыв к зрителю.
 9. Учитывай вертикальный формат, если видео предназначено для коротких роликов.
+10. Подготовь короткие субтитры с таймкодами и разбей длинные фразы на читаемые строки.
 
 Ответ оформи как понятный монтажный сценарий с таймкодами.`;
 
