@@ -175,7 +175,7 @@ body{background-attachment:fixed}
 #page .card.ff-collapsed{padding-bottom:14px}
 
 
-/* FRAGFLOW 1.1 — startup screen */
+/* FRAGFLOW 1.2 — accessible startup screen */
 #auth{display:none}
 #ffBootScreen{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at 50% 0%,#e1f1ff 0%,#f4f8fd 58%,#fff 100%);transition:opacity .2s ease}
 #ffBootScreen.ff-boot-hidden{opacity:0;pointer-events:none;visibility:hidden}
@@ -324,7 +324,7 @@ body.ff-dark .auth-title{color:var(--text)}
 </style>
 
 <style id="fragflow-theme-pack">
-/* FRAGFLOW 1.1 visual polish + theme palette */
+/* FRAGFLOW 1.2 visual polish + theme palette */
 :root{--ff-radius:20px;--ff-accent-soft:color-mix(in srgb,var(--blue) 11%,white)}
 #page .hero{box-shadow:0 16px 42px rgba(36,120,220,.10)}
 #page .grid3>.card,#page .grid>.card{min-width:0}
@@ -353,7 +353,7 @@ body.ff-dark .hero{background:linear-gradient(120deg,#1c3d5e,#172538 75%)}
 
 <style id="fragflow-1-1-full-redesign">
 
-/* FRAGFLOW 1.1 — complete interface refresh */
+/* FRAGFLOW 1.2 — complete interface refresh */
 :root{--ff-radius:22px;--ff-ease:cubic-bezier(.2,.75,.25,1);--ff-panel:var(--card);--ff-line:var(--border);--ff-shadow:0 14px 38px rgba(28,75,125,.075)}
 html{scroll-padding-top:22px}
 body{background-image:radial-gradient(ellipse at 92% -8%,rgba(90,169,255,.13),transparent 34%),linear-gradient(180deg,rgba(255,255,255,.18),transparent 42%);background-attachment:fixed}
@@ -1067,10 +1067,10 @@ function renderAutoEdit(){
   const incoming=[...picker.files];
   for(const file of incoming){
    if(!file.type.startsWith("video/")&&!file.type.startsWith("image/")){toast("Поддерживаются только видео и изображения");continue}
-   if(file.size>80*1024*1024){toast("Один файл не должен превышать 80 МБ");continue}
+   if(file.size>50*1024*1024){toast("Один файл не должен превышать 50 МБ");continue}
    if(editSelectedFiles.some(x=>x.name===file.name&&x.size===file.size&&x.lastModified===file.lastModified))continue;
    const total=editSelectedFiles.reduce((n,f)=>n+f.size,0)+file.size;
-   if(total>140*1024*1024){toast("Общий размер материалов ограничен 140 МБ для стабильной работы на телефоне");break}
+   if(total>80*1024*1024){toast("Общий размер материалов ограничен 80 МБ для стабильной работы на телефоне");break}
    editSelectedFiles.push(file);
   }
   try{const transfer=new DataTransfer();editSelectedFiles.forEach(f=>transfer.items.add(f));picker.files=transfer.files}catch(_){}
@@ -1082,7 +1082,7 @@ function renderAutoEdit(){
   const file=audioPicker.files?.[0];
   if(!file)return;
   if(!file.type.startsWith("audio/")){toast("Выбери аудиофайл");audioPicker.value="";return}
-  if(file.size>30*1024*1024){toast("Аудиофайл не должен превышать 30 МБ");audioPicker.value="";return}
+  if(file.size>30*1024*1024){toast("Аудиофайл не должен превышать 20 МБ");audioPicker.value="";return}
   editAudioFile=file;renderEditAudioInfo();
  };
  $("removeEditAudio").onclick=()=>{editAudioFile=null;audioPicker.value="";renderEditAudioInfo()};
@@ -1251,9 +1251,9 @@ async function renderVideoMP4(){
  if(!files.length)return toast("Добавь хотя бы одно видео или фото");
  if(files.length>6)return toast("Для стабильного экспорта выбери не больше 6 материалов");
  const totalBytes=files.reduce((n,f)=>n+f.size,0);
- if(totalBytes>140*1024*1024)return toast("Общий размер материалов не должен превышать 140 МБ");
+ if(totalBytes>80*1024*1024)return toast("Общий размер материалов не должен превышать 140 МБ");
  const audioFile=editAudioFile;
- if(audioFile&&audioFile.size>30*1024*1024)return toast("Аудиофайл слишком большой");
+ if(audioFile&&audioFile.size>20*1024*1024)return toast("Аудиофайл слишком большой");
  const duration=Number($("editDuration").value)||15,format=$("editFormat").value;
  const sizes={"9:16":[720,1280],"16:9":[1280,720],"1:1":[720,720]};
  const [width,height]=sizes[format]||sizes["9:16"];
@@ -1332,7 +1332,7 @@ function generateEditPlan(){
  const seconds=Math.max(1,Math.floor(duration/files.length));let remaining=duration;
  const clips=files.map((file,index)=>{
   const time=index===files.length-1?remaining:seconds;remaining-=time;
-  return {number:index+1,name:file.name,type:file.type.startsWith("video")?"Видео":"Изображение",duration:time,transition:index===0?"Начало":"Плавный переход",effect:style==="Динамичный игровой"?"Быстрая смена кадров":"По стилю ролика"};
+  return {number:index+1,name:file.name,type:file.type.startsWith("video")?"Видео":"Изображение",duration:time,transition:index===0?"Начало":"Монтажная склейка",effect:style==="Динамичный игровой"?"Быстрая смена кадров":"По стилю ролика"};
  });
  const subtitleLines=($("editCaptions")?.value||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
  const subtitles=subtitleLines.map((text,index)=>({number:index+1,start:Math.round(index*duration/subtitleLines.length*1000)/1000,end:Math.round((index+1)*duration/subtitleLines.length*1000)/1000,text}));
@@ -1678,7 +1678,7 @@ function renderPage(){
    <p class="muted">${active?(profile?.role==="admin"?"Полный доступ администратора":"Доступ активен до "+new Date(profile.pro_until).toLocaleDateString("ru-RU")):"PRO-доступ пока не активен"}</p>
   </div>
   <div class="grid" style="margin-top:15px">
-   <div class="card"><h2>🎬 Auto Edit Studio</h2><p class="muted">Создание монтажных планов по материалам.</p><button class="btn secondary" data-go="autoedit">Открыть</button></div>
+   <div class="card"><h2>🎬 Auto Edit Studio</h2><p class="muted">Сборка MP4 из видео и фото, отдельная музыка и субтитры SRT.</p><button class="btn secondary" data-go="autoedit">Открыть</button></div>
    <div class="card"><h2>✧ PRO Prompt Assistant</h2><p class="muted">Подробные промты для видеороликов.</p><button class="btn secondary" data-go="autoedit">Открыть</button></div>
    <div class="card"><h2>📊 PRO Аналитика</h2><p class="muted">Расширенная статистика проектов.</p><button class="btn secondary" data-go="analytics">Открыть</button></div>
    <div class="card"><h2>♧ Команда</h2><p class="muted">Приглашения и совместная работа — в разработке.</p><span class="tag">Скоро</span></div>
