@@ -486,7 +486,7 @@ body.ff-theme-purple .sidebar,body.ff-theme-mint .sidebar,body.ff-theme-purple .
   <button class="nav" data-page="cloud"><span class="ico">☁</span>Cloud Projects</button>
   <button class="nav" data-page="notifications"><span class="ico">♧</span>Уведомления</button>
   <button class="nav" data-page="analytics"><span class="ico">▥</span>Аналитика <span class="tag pro-label">PRO</span></button>
-  <button class="nav" data-page="team"><span class="ico">♧</span>Команда <span class="tag pro-label">PRO</span></button>
+  <button class="nav" data-page="team"><span class="ico">♧</span>Команда <span class="tag">СКОРО</span></button>
   <button class="nav" data-page="pro"><span class="ico">◆</span>FRAGFLOW PRO</button>
   <button class="nav" data-page="profile"><span class="ico">◉</span>Профиль</button>
   <button class="nav hidden" id="adminNav" data-page="admin"><span class="ico">⌘</span>Администрирование</button>
@@ -506,7 +506,7 @@ body.ff-theme-purple .sidebar,body.ff-theme-mint .sidebar,body.ff-theme-purple .
  </nav>
  <div class="mobilebar-scroll-hint" aria-hidden="true">Листай меню&nbsp; →</div>
  <div id="mobileToolsMenu" class="ff-mobile-tools hidden" aria-label="Все инструменты">
-  <button data-page="assistant">✧ ИИ-чат</button><button data-page="ideas">✦ Генератор</button><button data-page="planner">▦ Контент-план</button><button data-page="library">▤ Библиотека</button><button data-page="projects">◫ Проекты</button><button data-page="storage">☁ Хранилище</button><button data-page="achievements">🏆 Достижения</button><button data-page="notifications">♧ Уведомления</button><button data-page="analytics">▥ Аналитика</button><button data-page="team">♧ Команда</button><button data-page="pro">◆ FRAGFLOW PRO</button><button data-page="admin" id="mobileAdminLink" class="hidden">⌘ Администрирование</button>
+  <button data-page="assistant">✧ ИИ-чат</button><button data-page="ideas">✦ Генератор</button><button data-page="planner">▦ Контент-план</button><button data-page="library">▤ Библиотека</button><button data-page="projects">◫ Проекты</button><button data-page="storage">☁ Хранилище</button><button data-page="achievements">🏆 Достижения</button><button data-page="notifications">♧ Уведомления</button><button data-page="analytics">▥ Аналитика</button><button data-page="team">♧ Команда · скоро</button><button data-page="pro">◆ FRAGFLOW PRO</button><button data-page="admin" id="mobileAdminLink" class="hidden">⌘ Администрирование</button>
  </div>
 </div>
 
@@ -540,7 +540,7 @@ let ffmpegBlobUrls=[];
 let editAudioFile=null;
 let videoOutputUrl=null;
 
-const proPages=["autoedit","analytics","team"];
+const proPages=["autoedit","analytics"];
 
 const titles={
  home:["Главная","Твоя творческая рабочая область"],
@@ -958,7 +958,7 @@ function renderProLocked(){
   <div class="card"><h2>🎬 Auto Edit Studio</h2><p class="muted">Монтажный план по твоим материалам.</p></div>
   <div class="card"><h2>✧ PRO Prompt Assistant</h2><p class="muted">Подготовка подробных промтов.</p></div>
   <div class="card"><h2>📊 PRO Аналитика</h2><p class="muted">Расширенная статистика проектов.</p></div>
-  <div class="card"><h2>♧ Команда</h2><p class="muted">Дополнительные инструменты работы.</p></div>
+  <div class="card"><h2>♧ Команда</h2><p class="muted">Приглашения и совместная работа — в разработке.</p><span class="tag">Скоро</span></div>
  </div>`;
 }
 
@@ -1658,20 +1658,19 @@ function renderPage(){
  }
 
  if(currentPage==="team"){
-  page.innerHTML=`
-  <div class="card hero"><span class="tag pro-label">TEAM WORKSPACE · PRO</span>
-   <h2>Командный режим</h2><p class="muted">Подготовка к совместной работе над проектами.</p>
-   <button class="btn" id="teamInfo">Посмотреть возможности</button>
-  </div>
-  <div class="grid" style="margin-top:15px">
-   <div class="card"><h2>👤 Владелец</h2><p class="muted">Ты управляешь своими материалами и проектами.</p></div>
-   <div class="card"><h2>🤝 Участники</h2><p class="muted">Приглашения и совместное редактирование пока не активны.</p></div>
-  </div>
-  <div class="notice">Командные приглашения и совместное редактирование ещё не подключены. Не отправляй никому ключи Supabase.</div>`;
-  $("teamInfo").onclick=()=>toast("Командный режим пока не подключён");
- }
+   page.innerHTML=`
+   <div class="card hero"><span class="tag">ROADMAP · СКОРО</span>
+    <h2>Командное пространство</h2><p class="muted">Совместная работа над проектами находится в разработке.</p>
+   </div>
+   <div class="grid" style="margin-top:15px">
+    <div class="card"><h2>✉ Приглашения</h2><p class="muted">Безопасные приглашения участников в рабочее пространство.</p><span class="tag">В разработке</span></div>
+    <div class="card"><h2>🛡️ Роли и доступ</h2><p class="muted">Настройка доступа к отдельным проектам и материалам.</p><span class="tag">В разработке</span></div>
+    <div class="card"><h2>✎ Совместная работа</h2><p class="muted">Общие проекты, комментарии и история изменений.</p><span class="tag">В разработке</span></div>
+   </div>
+   <div class="notice">Командные функции пока не активны и не входят в перечень доступных возможностей PRO. Когда они будут готовы, появятся приглашения, роли и совместное редактирование.</div>`;
+  }
 
- if(currentPage==="pro"){
+  if(currentPage==="pro"){
   const active=isPro();
   page.innerHTML=`
   <div class="card hero"><span class="tag pro-label">FRAGFLOW PRO</span>
@@ -1682,7 +1681,7 @@ function renderPage(){
    <div class="card"><h2>🎬 Auto Edit Studio</h2><p class="muted">Создание монтажных планов по материалам.</p><button class="btn secondary" data-go="autoedit">Открыть</button></div>
    <div class="card"><h2>✧ PRO Prompt Assistant</h2><p class="muted">Подробные промты для видеороликов.</p><button class="btn secondary" data-go="autoedit">Открыть</button></div>
    <div class="card"><h2>📊 PRO Аналитика</h2><p class="muted">Расширенная статистика проектов.</p><button class="btn secondary" data-go="analytics">Открыть</button></div>
-   <div class="card"><h2>♧ Команда</h2><p class="muted">Дополнительные инструменты совместной работы.</p><button class="btn secondary" data-go="team">Открыть</button></div>
+   <div class="card"><h2>♧ Команда</h2><p class="muted">Приглашения и совместная работа — в разработке.</p><span class="tag">Скоро</span></div>
   </div>
   <div class="notice">PRO-дни можно получить через промокод. Платёжная система не подключена.</div>`;
  }
@@ -2357,7 +2356,7 @@ async function logAdminAction(action,targetUserId=null,details={}){
 function renderAdminRoles(){
  const root=$("adminRolesList"),status=$("adminRolesStatus");if(!root)return;
  if(!adminRoleRows.length){
-  root.innerHTML='<div class="notice">Система уровней ещё не подключена. Примени SQL-файл FRAGFLOW_6.3_SETUP.sql в Supabase.</div>';
+  root.innerHTML='<div class="notice">Список уровней пуст или пока недоступен. Обнови данные админ-панели; не запускай повторно SQL-обновления без проверки таблиц.</div>';
  }else{
   root.innerHTML=adminRoleRows.map(r=>{const u=adminUsers.find(x=>x.id===r.user_id);return `<div class="item"><b>${esc(u?.display_name||r.user_id)}</b><p>${esc(ADMIN_LABELS[r.level]||r.level)} · ${esc(r.user_id)}</p></div>`}).join("");
  }
