@@ -323,7 +323,7 @@ body.ff-theme-purple .sidebar,body.ff-theme-mint .sidebar,body.ff-theme-purple .
 <section id="auth">
  <div class="auth-card">
   <div class="logo">FRAG<span>FLOW</span></div>
-  <div class="subtitle">FRAGFLOW 1.1 Creator Studio</div>
+  <div class="subtitle">FRAGFLOW 1.2 Creator Studio</div>
   <div id="authNotice" class="notice hidden"></div>
   <form id="authForm">
    <label>Email</label><input id="email" type="email" autocomplete="email" required placeholder="you@example.com">
@@ -335,7 +335,7 @@ body.ff-theme-purple .sidebar,body.ff-theme-mint .sidebar,body.ff-theme-purple .
 
 <div id="app" class="hidden">
  <aside class="sidebar">
-  <div class="brand" id="brand"><div class="logo">FRAG<span>FLOW</span></div><small>CREATOR STUDIO 1.1</small></div>
+  <div class="brand" id="brand"><div class="logo">FRAG<span>FLOW</span></div><small>CREATOR STUDIO 1.2</small></div>
   <button class="nav active" data-page="home"><span class="ico">⌂</span>Главная</button>
   <button class="nav" data-page="assistant"><span class="ico">✧</span>ИИ-чат</button>
   <button class="nav" data-page="autoedit"><span class="ico">🎬</span>Автомонтаж <span class="tag pro-label">PRO</span></button>
@@ -360,7 +360,7 @@ body.ff-theme-purple .sidebar,body.ff-theme-mint .sidebar,body.ff-theme-purple .
  </aside>
  <main>
   <div class="top"><div class="top-left">
-   <div class="mobile-brand" id="brandMobile"><div class="logo">FRAG<span>FLOW</span></div><small>CREATOR STUDIO 1.1</small></div>
+   <div class="mobile-brand" id="brandMobile"><div class="logo">FRAG<span>FLOW</span></div><small>CREATOR STUDIO 1.2</small></div>
    <div><h1 id="pageTitle">Главная</h1><div class="muted" id="pageSubtitle">Твоя творческая рабочая область</div></div>
   </div><div class="top-actions"><button class="btn secondary" id="globalSearchBtn" type="button" title="Поиск по платформе">⌕ Поиск</button><button class="btn secondary" id="helpBtn" type="button">? Помощь</button><button class="btn secondary" id="themeBtn" type="button" aria-label="Сменить тему">◐</button><button class="btn secondary back-btn" id="pageBack" type="button">← Назад</button><span class="tag">FRAGFLOW 1.1 · CREATOR STUDIO</span></div></div>
   <div id="page"></div>
@@ -2002,7 +2002,7 @@ async function ffSendMessage(){
   if(currentPage==="assistant"&&ffActiveChatId===chat.id&&$("ffChatStatus"))$("ffChatStatus").textContent="Ответ готов. Диалог сохранён.";
  }catch(error){
   assistantMessage.pending=false;
-  assistantMessage.content="Не удалось получить ответ: "+(error?.message||"неизвестная ошибка")+"\n\nПопробуй ещё раз. Если ошибка повторится, проверь, что Edge Function fragflow-ai опубликована.";
+  assistantMessage.content="Не удалось получить ответ: "+(error?.message||"неизвестная ошибка")+"\n\nПопробуй ещё раз. Если ошибка повторится, проверь, что Edge Function rapid-handler опубликована.";
   if(currentPage==="assistant"&&ffActiveChatId===chat.id&&$("ffChatStatus"))$("ffChatStatus").textContent="Не удалось подключиться к ИИ.";
  }finally{
   ffChatBusy=false;chat.updated=Date.now();ffSaveChats();
